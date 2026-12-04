@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this software or benchmark, please cite it as below."
+title: "Collision-Zone Variant Triage: Budgeted Two-Phase Channel Discovery and Multi-Modality Value-of-Information Acquisition Across Human Deep Mutational Scans, ClinVar, and Detoxification Enzymes"
+version: "0.2.0-draft"
+date-released: "2026-12-04"
+authors:
+  - family-names: "Satz"
+    given-names: "Wayne A."
+    email: "satzwa@temple.edu"
+    orcid: "https://orcid.org/0000-0003-3090-3852"
+    affiliation: "Department of Emergency Medicine, Lewis Katz School of Medicine at Temple University, Philadelphia, PA 19140, USA"
+keywords:
+  - "variant of uncertain significance"
+  - "value of information"
+  - "selective feature acquisition"
+  - "two-phase sampling"
+  - "protein language models"
+  - "deep mutational scanning"
+  - "pharmacogenomics"
+license: "MIT"
