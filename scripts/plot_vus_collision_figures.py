@@ -124,8 +124,8 @@ def make_fig2(p1: dict, p2: dict, p3: dict) -> Path:
     ax.axvline(0.0, color="#333333", linestyle="-", lw=0.9)
     ax.set_xlabel("Paired Δ Net Benefit per 1,000 Variants (95% Cluster CI)")
     ax.set_title("B. Strictly Nested MM-VOI vs. Threshold-Proximity (BU)")
-    ax.legend(frameon=False, loc="lower right", fontsize=7.9)
-    ax.set_xlim(-9, 41)
+    ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.48, 0.99), fontsize=7.9)
+    ax.set_xlim(-9, 43)
 
     fig.tight_layout()
     out = FIG_DIR / "fig2_master_6task_net_benefit.png"
@@ -209,9 +209,9 @@ def make_fig4(p2: dict, p3: dict) -> Path:
     ax.set_xticks(x)
     ax.set_xticklabels(cats)
     ax.set_ylabel("Out-of-Fold AUROC (Strictly Nested)")
-    ax.set_ylim(0.55, 1.07)
+    ax.set_ylim(0.55, 1.15)
     ax.set_title("A. Unsupervised Multi-Scale Lift & Supervision Gap")
-    ax.legend(frameon=False, loc="lower left", fontsize=7.6)
+    ax.legend(frameon=False, loc="upper center", ncol=2, fontsize=7.3)
 
     # Panel B: Live 1,002 Complete Detox Missense VUS Posterior Risk & Classification Flip Rate (ACMG pi_0=0.10)
     ax = axes[1]
