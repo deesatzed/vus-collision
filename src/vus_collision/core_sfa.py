@@ -222,6 +222,7 @@ def fit_offset_gbdt(
     n_estimators: int = 80,
     num_leaves: int = 15,
     learning_rate: float = 0.05,
+    n_jobs: int = 4,
 ) -> lgb.Booster:
     """Fit an offset-anchored LightGBM binary booster (Breslow-Cain or Stage-1 offset)."""
     ds = lgb.Dataset(
@@ -244,7 +245,7 @@ def fit_offset_gbdt(
         "max_delta_step": 1.0,
         "verbose": -1,
         "seed": seed,
-        "n_jobs": 4,
+        "n_jobs": n_jobs,
     }
     return lgb.train(params, ds, num_boost_round=n_estimators)
 

@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this software or benchmark, please cite it as below."
-title: "Collision-Zone Variant Triage: Budgeted Two-Phase Channel Discovery and Multi-Modality Value-of-Information Acquisition Across Human Deep Mutational Scans, ClinVar, and Detoxification Enzymes"
-version: "0.2.0-draft"
+title: "Collision-Zone Variant Triage: Budgeted Two-Phase Channel Discovery and Value-of-Information Acquisition Across Human Deep Mutational Scans, ClinVar, and Detoxification Enzymes"
+version: "0.3.0-draft"
 date-released: "2026-12-04"
 authors:
   - family-names: "Satz"

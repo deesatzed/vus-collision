@@ -1,4 +1,4 @@
-"""Generate four 300-DPI publication figures for VUS-Collision v0.2.0 (strictly nested CV checkpoints)."""
+"""Generate four publication-quality 300-DPI figures for VUS-Collision v0.3.0."""
 
 from __future__ import annotations
 
@@ -8,256 +8,343 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
-import pandas as pd
 
 ROOT = Path("/Volumes/WS4TB/vus_collision")
-RES_V1 = ROOT / "results"
-RES_V2 = ROOT / "results_v2"
+RES_V3 = ROOT / "results_v3"
 FIG_DIR = ROOT / "manuscript" / "figures"
+ART_DIR = Path("/Users/o2satz/.gemini/antigravity/brain/5be51496-dafb-4e38-a543-75823c062544")
 FIG_DIR.mkdir(parents=True, exist_ok=True)
-ARTIFACT_DIR = Path("/Users/o2satz/.gemini/antigravity/brain/5be51496-dafb-4e38-a543-75823c062544")
 
 plt.rcParams.update({
     "font.family": "DejaVu Sans",
     "font.size": 9.5,
     "axes.titlesize": 10.5,
     "axes.titleweight": "bold",
+    "axes.labelsize": 9.5,
     "axes.spines.top": False,
     "axes.spines.right": False,
+    "legend.frameon": False,
     "figure.dpi": 300,
-    "savefig.dpi": 300,
-    "savefig.bbox": "tight",
 })
 
+C_NAVY = "#1B365D"
+C_TEAL = "#008080"
+C_AMBER = "#D97706"
+C_CORAL = "#C0392B"
+C_SLATE = "#64748B"
+C_PURPLE = "#6D28D9"
 
-def make_fig1(b1: dict) -> Path:
-    fig, axes = plt.subplots(1, 3, figsize=(12.2, 3.7))
 
+def plot_fig1_stage_a() -> None:
+    d = json.loads((RES_V3 / "stage_a_200pilots_v3.json").read_text())
+    fig, axes = plt.subplots(1, 3, figsize=(13.0, 3.85), constrained_layout=True)
+
+    # Panel A: 200-pilot Gain RMSE (showing BC-offset vs IPW tie vs Naive)
     ax = axes[0]
-    labels = ["BC-Offset\n(Ours)", "Raw IPW", "Unweighted\nNo-Offset"]
-    rmses = [
-        b1["pilot_comparison"]["bc_offset"]["mean_gain_rmse"] * 1e3,
-        b1["pilot_comparison"]["ipw"]["mean_gain_rmse"] * 1e3,
-        b1["pilot_comparison"]["no_offset"]["mean_gain_rmse"] * 1e3,
+    labels = ["BC-Offset\n(Primary)", "HT-IPW\n(Tie, p=0.72)", "Unadjusted\nNaive Pilot"]
+    vals = [
+        d["pilot_comparison"]["bc_offset"]["mean_gain_rmse"] * 1e3,
+        d["pilot_comparison"]["ipw"]["mean_gain_rmse"] * 1e3,
+        d["pilot_comparison"]["no_offset"]["mean_gain_rmse"] * 1e3,
     ]
-    bars = ax.bar(labels, rmses, color=["#1b5e9c", "#6c8ebf", "#b0bec5"], edgecolor="#222222", lw=0.8, width=0.58)
-    for b, v in zip(bars, rmses):
-        ax.text(b.get_x() + b.get_width() / 2, v + 0.05, f"{v:.2f}", ha="center", va="bottom", fontsize=9, fontweight="bold")
-    ax.set_ylabel("Pilot Gain RMSE (×10⁻³)")
-    ax.set_title("A. 15% Neyman Pilot Gain RMSE\n(40 Reps vs. 100% Full Oracle)")
-    ax.set_ylim(0, max(rmses) * 1.25)
+    sds = [
+        d["pilot_comparison"]["bc_offset"]["sd_gain_rmse"] * 1e3,
+        d["pilot_comparison"]["ipw"]["sd_gain_rmse"] * 1e3,
+        d["pilot_comparison"]["no_offset"]["sd_gain_rmse"] * 1e3,
+    ]
+    bars = ax.bar(labels, vals, yerr=sds, capsize=4, color=[C_TEAL, C_NAVY, C_CORAL], width=0.55, edgecolor="white")
+    ax.set_ylabel("Gain Estimation RMSE ($\\times 10^{-3}$)")
+    ax.set_title("A. 200-Pilot Gain RMSE (15% Budget)")
+    ax.set_ylim(0, max(vals) + max(sds) + 0.55)
+    for b, v, s in zip(bars, vals, sds):
+        ax.text(b.get_x() + b.get_width() / 2, v + s + 0.08, f"{v:.2f}", ha="center", va="bottom", fontweight="bold", fontsize=8.8)
+    ax.annotate("-24.9% vs Naive\n(p=1.4e-34; ties IPW)", xy=(0, vals[0] + sds[0] + 0.05), xytext=(0.75, 2.52),
+                fontsize=8.0, color=C_TEAL, fontweight="bold", ha="center")
 
+    # Panel B: Collinear Twin Waste
     ax = axes[1]
+    tw_labels = ["One-Shot\nGlobal-CMI", "Sequential\nBeta-KL"]
     tw_vals = [
-        b1["twin_audit"]["oneshot_cmi_twin_waste_rate"] * 100.0,
-        b1["twin_audit"]["seq_beta_kl_twin_waste_rate"] * 100.0,
+        d["twin_audit"]["oneshot_cmi_twin_waste_rate"] * 100,
+        d["twin_audit"]["seq_beta_kl_twin_waste_rate"] * 100,
     ]
-    bars = ax.bar(["One-Shot\nGlobal-CMI", "Sequential\nBeta-KL (Ours)"], tw_vals,
-                  color=["#d95f02", "#1b9e77"], edgecolor="#222222", lw=0.8, width=0.52)
-    for b, v in zip(bars, tw_vals):
-        ax.text(b.get_x() + b.get_width() / 2, v + 1.2, f"{v:.1f}%", ha="center", va="bottom", fontsize=9.5, fontweight="bold")
-    ax.set_ylabel("Redundant Within-Family Selections (%)")
-    ax.set_title("B. Collinear Twin Budget Waste\n(12 Multi-Modality Channels, B=3)")
-    ax.set_ylim(0, 55)
+    uniq = [
+        d["twin_audit"]["oneshot_cmi_mean_unique_modalities"],
+        d["twin_audit"]["seq_beta_kl_mean_unique_modalities"],
+    ]
+    bars = ax.bar(tw_labels, tw_vals, color=[C_AMBER, C_TEAL], width=0.48, edgecolor="white")
+    ax.set_ylabel("Same-Modality Twin Waste (%)")
+    ax.set_title("B. Collinear Twin Waste (B=3 of 12)")
+    ax.set_ylim(0, 56)
+    for b, v, u in zip(bars, tw_vals, uniq):
+        ax.text(b.get_x() + b.get_width() / 2, v + 1.5, f"{v:.1f}%\n({u:.2f} mod.)", ha="center", va="bottom", fontweight="bold", fontsize=8.5)
 
+    # Panel C: 200-Pilot Null FWER with Exact Clopper-Pearson 95% CIs
     ax = axes[2]
-    fw_vals = [b1["split_pilot_null_fwer"] * 100.0, b1["cv4_pilot_null_fwer"] * 100.0]
-    bars = ax.bar(["50/50 Split-Pilot\n(Matched Base)", "4-Fold CV\n(Matched Base)"], fw_vals,
-                  color=["#1b9e77", "#7570b3"], edgecolor="#222222", lw=0.8, width=0.52)
-    ax.axhline(5.0, color="#c62828", linestyle="--", lw=1.3, label="Nominal α = 5.0%")
-    for b, v in zip(bars, fw_vals):
-        ax.text(b.get_x() + b.get_width() / 2, v + 0.25, f"{v:.1f}%", ha="center", va="bottom", fontsize=9.5, fontweight="bold")
+    f_labels = ["50/50 Split-Pilot\n(3 / 200)", "4-Fold CV Pilot\n(0 / 200)"]
+    f_vals = [d["split_pilot_null_fwer"] * 100, d["cv4_pilot_null_fwer"] * 100]
+    lo = [
+        (d["split_pilot_null_fwer"] - d["split_pilot_null_ci95"][0]) * 100,
+        (d["cv4_pilot_null_fwer"] - d["cv4_pilot_null_ci95"][0]) * 100,
+    ]
+    hi = [
+        (d["split_pilot_null_ci95"][1] - d["split_pilot_null_fwer"]) * 100,
+        (d["cv4_pilot_null_ci95"][1] - d["cv4_pilot_null_fwer"]) * 100,
+    ]
+    bars = ax.bar(f_labels, f_vals, yerr=[lo, hi], capsize=5, color=[C_NAVY, C_TEAL], width=0.46, edgecolor="white")
+    ax.axhline(5.0, color=C_CORAL, linestyle="--", linewidth=1.3, label="Nominal $\\alpha = 5.0\\%$")
     ax.set_ylabel("Empirical Null FWER (%)")
-    ax.set_title("C. Injected-Null Family-Wise Error\n(4 Pure-Noise Channels, Holm α=0.05)")
-    ax.set_ylim(0, 10.0)
-    ax.legend(frameon=False, loc="upper right", fontsize=8.5)
+    ax.set_title("C. 200-Pilot Null FWER (95% CP CI)")
+    ax.set_ylim(0, 7.8)
+    ax.legend(loc="upper right", fontsize=8.3)
+    for b, v, h in zip(bars, f_vals, hi):
+        y_txt = max(v + h + 0.25, 5.25 if v > 0 else v + h + 0.25)
+        ax.text(b.get_x() + b.get_width() / 2, y_txt, f"{v:.1f}%\n(UB {v+h:.1f}%)", ha="center", va="bottom", fontweight="bold", fontsize=8.4)
 
-    fig.tight_layout()
     out = FIG_DIR / "fig1_stage_a_pilots_and_twins.png"
-    fig.savefig(out)
+    fig.savefig(out, dpi=300)
+    shutil.copy2(out, ART_DIR / "vus_collision_fig1_stage_a_pilots_and_twins.png")
     plt.close(fig)
-    return out
 
 
-def make_fig2(p1: dict, p2: dict, p3: dict) -> Path:
-    tasks = [
-        ("P1: Human DMS Severe-15\n(CPU S1, 329k, τ=0.15)", p1["tasks"]["y_severe15_cpu_s1"]),
-        ("P1: Human DMS Severe-15\n(Zero-MSA S1, τ=0.15)", p1["tasks"]["y_severe15_zero_msa_s1"]),
-        ("P2: ClinVar 0% NaN Unsup\n(2,525 Genes, π₀=0.10)", p2["tracks"]["zero_nan_unsup_acmg10_tau0.10"]),
-        ("P2: ClinVar All Unsup\n(2,525 Genes, π₀=0.10)", p2["tracks"]["all_unsup_acmg10_tau0.10"]),
-        ("P3A: Detox DMS Holo\n(16k MaveDB, τ=0.20)", p3["pillar3a_dms_holo"]),
-        ("P3B: Detox Hard Missense\n(0% NaN, π₀=0.10)", p3["pillar3b_hard_missense_acmg10"]),
+def plot_fig2_master_5task() -> None:
+    ms = json.loads((RES_V3 / "master_v3_summary.json").read_text())["master_5task_nested"]
+    p1 = json.loads((RES_V3 / "pillar1_v3.json").read_text())["tasks"]
+    p2 = json.loads((RES_V3 / "pillar2_v3.json").read_text())["tracks"]
+    p3 = json.loads((RES_V3 / "pillar3_v3.json").read_text())["pillar3_dms_block_cv"]
+
+    task_objs = [
+        p1["y_severe15_cpu_s1"],
+        p1["y_severe15_zero_msa_s1"],
+        p2["zero_nan_unsup_acmg10_tau0.10"],
+        p2["all_unsup_acmg10_tau0.10"],
+        p3,
+    ]
+    short_names = [
+        "P1: DMS\n(CPU S1)",
+        "P1: DMS\n(Zero-MSA)",
+        "P2: ClinVar\n0%NaN ACMG",
+        "P2: ClinVar\nUnsup ACMG",
+        "P3: Detox DMS\n(Seq->Holo)",
     ]
 
-    fig, axes = plt.subplots(1, 2, figsize=(12.8, 4.7), sharey=True)
-    y_pos = np.arange(len(tasks))[::-1]
+    fig, axes = plt.subplots(1, 2, figsize=(13.2, 4.4), constrained_layout=True)
 
+    # Panel A: Grouped Net Benefit leading with strong comparators (BU_BestSingle, Only_Best, BinVOI_Sgl, MM_VOI)
     ax = axes[0]
-    for i, (_, res) in enumerate(tasks):
-        y = y_pos[i]
-        c_s1 = res["contrasts"]["MM_VOI_vs_Stage1"]
-        c_fu = res["contrasts"]["MM_VOI_vs_Full100"]
-        ax.errorbar(c_s1["diff"], y + 0.16, xerr=[[c_s1["diff"] - c_s1["ci_lo"]], [c_s1["ci_hi"] - c_s1["diff"]]],
-                    fmt="o", color="#1b5e9c", capsize=3, markersize=6, label="MM-VOI vs. Stage-1 (all p_Holm=0.0012)" if i == 0 else "")
-        ax.errorbar(c_fu["diff"], y - 0.16, xerr=[[c_fu["diff"] - c_fu["ci_lo"]], [c_fu["ci_hi"] - c_fu["diff"]]],
-                    fmt="s", color="#1b9e77", capsize=3, markersize=6, label="MM-VOI vs. Full 100% (all p_Holm=0.0012)" if i == 0 else "")
-    ax.axvline(0.0, color="#333333", linestyle="-", lw=0.9)
-    ax.axvline(1.0, color="#888888", linestyle=":", lw=1.0, label="Pre-reg MCID (+1.0/1k)")
+    x = np.arange(len(ms))
+    w = 0.16
+    s1 = [r["S1"] for r in ms]
+    only_b = [r["Only_Best"] for r in ms]
+    bu_s = [r["BU_Sgl"] for r in ms]
+    bv_s = [r["BinVOI_Sgl"] for r in ms]
+    mm = [r["MM_VOI"] for r in ms]
+
+    ax.bar(x - 2 * w, s1, w, label="Stage-1 Only", color="#94A3B8")
+    ax.bar(x - 1 * w, only_b, w, label="Only Best Mod. 100%", color=C_AMBER)
+    ax.bar(x + 0 * w, bu_s, w, label="BU_BestSingle", color=C_NAVY)
+    ax.bar(x + 1 * w, bv_s, w, label="BinVOI_BestSingle", color=C_PURPLE)
+    ax.bar(x + 2 * w, mm, w, label="MM-VOI", color=C_TEAL)
+    ax.set_xticks(x)
+    ax.set_xticklabels(short_names, fontsize=8.3)
+    ax.set_ylabel("Net Benefit (per 1,000 variants, 1.0x fee)")
+    ax.set_title("A. Strictly Nested Net Benefit vs. Strong Comparators")
+    ax.set_ylim(0, 108)
+    ax.legend(ncol=3, loc="upper left", fontsize=7.8)
+
+    # Panel B: Paired 95% Cluster-Bootstrap Differentials (MM-VOI vs BU_BestSingle & Only_Best_100)
+    ax = axes[1]
+    y_pos = np.arange(len(ms))[::-1]
+    off = 0.16
+    for i, (t_obj, r) in enumerate(zip(task_objs, ms)):
+        c_bus = t_obj["contrasts"]["MM_VOI_vs_BU_BestSingle"]
+        c_ob = t_obj["contrasts"]["MM_VOI_vs_BestSingleMod"]
+        ax.errorbar(
+            c_bus["diff"], y_pos[i] + off,
+            xerr=[[c_bus["diff"] - c_bus["ci_lo"]], [c_bus["ci_hi"] - c_bus["diff"]]],
+            fmt="o", color=C_TEAL, capsize=4, markersize=6,
+            label="MM-VOI vs. BU_BestSingle" if i == 0 else None,
+        )
+        ax.errorbar(
+            c_ob["diff"], y_pos[i] - off,
+            xerr=[[c_ob["diff"] - c_ob["ci_lo"]], [c_ob["ci_hi"] - c_ob["diff"]]],
+            fmt="s", color=C_NAVY, capsize=4, markersize=5.5,
+            label="MM-VOI vs. Only_Best_100" if i == 0 else None,
+        )
+        star = "*" if r["pH_BU_Sgl"] < 0.05 else ""
+        ax.text(max(c_bus["ci_hi"], c_ob["ci_hi"]) + 0.35, y_pos[i],
+                f"{c_bus['diff']:+.2f}{star}", va="center", fontsize=8.4,
+                fontweight="bold" if star else "normal", color=C_TEAL if star else "#334155")
+
+    ax.axvline(0.0, color="#334155", linewidth=1.0, linestyle="--")
+    ax.axvline(1.0, color=C_AMBER, linewidth=1.0, linestyle=":", label="MCID (+1.0)")
     ax.set_yticks(y_pos)
-    ax.set_yticklabels([t[0] for t in tasks], fontsize=8.6)
-    ax.set_xlabel("Paired Δ Net Benefit per 1,000 Variants (95% Cluster CI)")
-    ax.set_title("A. Strictly Nested MM-VOI vs. Stage-1 & Full-100%")
-    ax.legend(frameon=False, loc="upper right", fontsize=7.9)
-    ax.set_xlim(-4, 64)
+    ax.set_yticklabels(short_names, fontsize=8.3)
+    ax.set_xlabel("$\\Delta$ Net Benefit per 1,000 variants (95% Cluster Bootstrap CI)")
+    ax.set_title("B. Paired Contrast vs. BU_BestSingle & Only_Best_100")
+    ax.set_xlim(-5.0, 8.2)
+    ax.set_ylim(-0.6, 5.15)
+    ax.legend(loc="upper center", ncol=2, fontsize=7.9)
 
-    ax = axes[1]
-    for i, (_, res) in enumerate(tasks):
-        y = y_pos[i]
-        c_bu = res["contrasts"]["MM_VOI_vs_BU_AllM"]
-        c_bs = res["contrasts"]["MM_VOI_vs_BU_BestSingle"]
-        ax.errorbar(c_bu["diff"], y + 0.16, xerr=[[c_bu["diff"] - c_bu["ci_lo"]], [c_bu["ci_hi"] - c_bu["diff"]]],
-                    fmt="D", color="#d95f02", capsize=3, markersize=5.8, label="MM-VOI vs. BU Full Bundle (6/6 p_Holm=0.0012)" if i == 0 else "")
-        ax.errorbar(c_bs["diff"], y - 0.16, xerr=[[c_bs["diff"] - c_bs["ci_lo"]], [c_bs["ci_hi"] - c_bs["diff"]]],
-                    fmt="^", color="#7570b3", capsize=3, markersize=6, label="MM-VOI vs. BU Best Single Mod" if i == 0 else "")
-        ax.text(39.0, y, f"-{res['mm_cost_savings_pct']:.0f}% cost",
-                va="center", ha="right", fontsize=8.3, color="#2e7d32", fontweight="bold")
-    ax.axvline(0.0, color="#333333", linestyle="-", lw=0.9)
-    ax.set_xlabel("Paired Δ Net Benefit per 1,000 Variants (95% Cluster CI)")
-    ax.set_title("B. Strictly Nested MM-VOI vs. Threshold-Proximity (BU)")
-    ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.48, 0.99), fontsize=7.9)
-    ax.set_xlim(-9, 43)
-
-    fig.tight_layout()
     out = FIG_DIR / "fig2_master_6task_net_benefit.png"
-    fig.savefig(out)
+    fig.savefig(out, dpi=300)
+    shutil.copy2(out, ART_DIR / "vus_collision_fig2_master_6task_net_benefit.png")
     plt.close(fig)
-    return out
 
 
-def make_fig3(p1: dict, p2: dict, p3: dict) -> Path:
-    fig, axes = plt.subplots(1, 2, figsize=(12.2, 4.3))
+def plot_fig3_mechanism_fees_circularity() -> None:
+    p1 = json.loads((RES_V3 / "pillar1_v3.json").read_text())["tasks"]["y_severe15_cpu_s1"]
+    p2_all = json.loads((RES_V3 / "pillar2_v3.json").read_text())
+    p2_zn = p2_all["tracks"]["zero_nan_unsup_acmg10_tau0.10"]
+    sup = p2_all["supervision_inflation"]
 
+    fig, axes = plt.subplots(1, 3, figsize=(13.2, 4.0), constrained_layout=True)
+
+    # Panel A: F5 Stratum-Wise Net Benefit on Pillar 1 (Shallow vs Deep MSA)
     ax = axes[0]
-    reg = p1["tasks"]["y_severe15_cpu_s1"]["regime_audit_msa_depth"]
-    mods = ["MSA", "PLM", "STRUCT3D"]
-    low_s = [reg["low_msa_neff_l"]["action_shares"][m] * 100.0 for m in mods]
-    high_s = [reg["high_msa_neff_l"]["action_shares"][m] * 100.0 for m in mods]
-    x = np.arange(len(mods))
-    w = 0.34
-    b_lo = ax.bar(x - w / 2, low_s, width=w, label="Shallow / Orphan MSA (N=164,891)", color="#e66101", edgecolor="#222222", lw=0.7)
-    b_hi = ax.bar(x + w / 2, high_s, width=w, label="Deep MSA Alignment (N=164,773)", color="#1b5e9c", edgecolor="#222222", lw=0.7)
-    for bars in (b_lo, b_hi):
-        for bar in bars:
-            h = bar.get_height()
-            ax.text(bar.get_x() + bar.get_width() / 2, h + 0.5, f"{h:.1f}%", ha="center", va="bottom", fontsize=8.5, fontweight="bold")
+    low = p1["regime_audit_msa_depth"]["low_msa_neff_l"]
+    hi = p1["regime_audit_msa_depth"]["high_msa_neff_l"]
+    strata = ["Shallow MSA\n($N_{eff}/L \\leq 8.81$, 32 genes)", "Deep MSA\n($N_{eff}/L > 8.81$, 49 genes)"]
+    x = np.arange(2)
+    w = 0.16
+    ax.bar(x - 1.5 * w, [low["nb_only_modalities"]["MSA"], hi["nb_only_modalities"]["MSA"]], w, label="Only MSA 100%", color="#94A3B8")
+    ax.bar(x - 0.5 * w, [low["nb_only_modalities"]["PLM"], hi["nb_only_modalities"]["PLM"]], w, label="Only PLM 100%", color=C_AMBER)
+    ax.bar(x + 0.5 * w, [low["nb_bu_best_single"], hi["nb_bu_best_single"]], w, label="BU_BestSingle(MSA)", color=C_NAVY)
+    ax.bar(x + 1.5 * w, [low["nb_mm_voi"], hi["nb_mm_voi"]], w, label="MM-VOI", color=C_TEAL)
     ax.set_xticks(x)
-    ax.set_xticklabels(["MSA / Evol.\n(Cost 0.004)", "Large pLM\n(Cost 0.007)", "3D Structure\n(Cost 0.012)"])
-    ax.set_ylabel("Variants Routed by MM-VOI (%)")
-    ax.set_title("A. Biology-Driven Routing Shift on 329,664 Human DMS\n(Strictly Nested Out-of-Protein CV)")
-    ax.set_ylim(0, max(low_s + high_s) * 1.32)
-    ax.legend(frameon=False, loc="upper right", fontsize=8.3)
+    ax.set_xticklabels(strata, fontsize=8.3)
+    ax.set_ylabel("Stratum Net Benefit (per 1,000)")
+    ax.set_title("A. Pillar 1 Stratum-Wise NB (F5)")
+    ax.set_ylim(64, 82.0)
+    ax.annotate("+4.30 vs BU_Sgl\n(p = 0.0058)", xy=(0 + 1.5 * w, low["nb_mm_voi"] + 0.15), xytext=(0.05, 76.8),
+                ha="center", fontsize=8.2, fontweight="bold", color=C_TEAL,
+                arrowprops={"arrowstyle": "->", "color": C_TEAL, "lw": 1.0})
+    ax.annotate("+0.35 (ns)", xy=(1 + 1.5 * w, hi["nb_mm_voi"] + 0.15), xytext=(1.12, 76.7),
+                ha="center", fontsize=8.2, color="#334155")
+    ax.legend(loc="upper center", fontsize=7.6, ncol=2)
 
+    # Panel B: F2 Fee Sweep with 0x & Break-Even Multiplier m_BE (P2 0%-NaN ACMG10)
     ax = axes[1]
-    for label, res, col, ls in [
-        ("P1 Human DMS Severe-15 (MM-VOI)", p1["tasks"]["y_severe15_cpu_s1"], "#1b5e9c", "-"),
-        ("P1 Human DMS Severe-15 (Full-100%)", p1["tasks"]["y_severe15_cpu_s1"], "#1b5e9c", "--"),
-        ("P2 ClinVar 0% NaN ACMG10 (MM-VOI)", p2["tracks"]["zero_nan_unsup_acmg10_tau0.10"], "#d95f02", "-"),
-        ("P2 ClinVar 0% NaN ACMG10 (Full-100%)", p2["tracks"]["zero_nan_unsup_acmg10_tau0.10"], "#d95f02", "--"),
-        ("P3A Detox DMS Holo (MM-VOI)", p3["pillar3a_dms_holo"], "#1b9e77", "-"),
-    ]:
-        sw = res["fee_sweep"]
-        mults = [r["mult"] for r in sw]
-        s1 = sw[0]["nb_stage1"]
-        key = "nb_mm_voi" if "MM-VOI" in label else "nb_full100"
-        vals = [r[key] - s1 for r in sw]
-        ax.plot(mults, vals, color=col, linestyle=ls, marker="o", markersize=4, lw=1.8, label=label)
-    ax.axhline(0.0, color="#333333", linestyle=":", lw=1.0)
-    ax.set_xlabel("Stage-2 Cost Multiplier (0.0× = Free Retrieval; 1.0× = Reference)")
-    ax.set_ylabel("Net Benefit Gain Over Stage-1 (per 1,000)")
-    ax.set_title("B. 0.0×–3.0× Break-Even Cost Sensitivity Curves")
-    ax.legend(frameon=False, loc="lower left", fontsize=7.6)
+    fs = p2_zn["fee_sweep"]
+    mults = [r["mult"] for r in fs]
+    ax.plot(mults, [r["nb_mm_voi"] for r in fs], "-o", color=C_TEAL, lw=2.0, markersize=4.5, label="MM-VOI")
+    ax.plot(mults, [r["nb_only_best_100"] for r in fs], "--s", color=C_NAVY, lw=1.6, markersize=4.0, label="Only MSA_GEN 100%")
+    ax.plot(mults, [r["nb_bu_allm"] for r in fs], ":^", color=C_AMBER, lw=1.6, markersize=4.0, label="BU_AllM")
+    ax.plot(mults, [r["nb_full100"] for r in fs], "-.d", color=C_CORAL, lw=1.5, markersize=4.0, label="Full 100%")
+    m_be = p2_zn["break_even"]["m_be_vs_full100"]
+    ax.axvline(m_be, color="#475569", linestyle=":", lw=1.1)
+    ax.annotate(f"$m_{{BE}}$={m_be:.2f}x\n(Full wins at 0x)", xy=(m_be, 71.0), xytext=(0.70, 23.0),
+                fontsize=7.9, color="#334155", fontweight="bold",
+                arrowprops={"arrowstyle": "->", "color": "#475569", "lw": 0.9})
+    ax.set_xlabel("Modeled Per-Variant Fee Multiplier")
+    ax.set_ylabel("Net Benefit (per 1,000, ACMG $\\pi_0$=0.10)")
+    ax.set_title("B. P2 0%-NaN Fee Sweep & Break-Even")
+    ax.legend(loc="lower left", fontsize=7.8)
 
-    fig.tight_layout()
+    # Panel C: Supervision Circularity Audit on ClinVar
+    ax = axes[2]
+    m_labels = ["Unsupervised\n(11 Models)", "Supervised Meta\n(19 Models)"]
+    auroc_vals = [sup["auroc_unsup"], sup["auroc_sup_meta"]]
+    auprc_vals = [sup["auprc_unsup"], sup["auprc_sup_meta"]]
+    x2 = np.arange(2)
+    b1 = ax.bar(x2 - 0.17, auroc_vals, 0.32, label="AUROC", color=C_NAVY)
+    b2 = ax.bar(x2 + 0.17, auprc_vals, 0.32, label="AUPRC", color=C_TEAL)
+    ax.set_xticks(x2)
+    ax.set_xticklabels(m_labels, fontsize=8.8)
+    ax.set_ylim(0.90, 1.012)
+    ax.set_ylabel("5-Fold Gene-Grouped Score")
+    ax.set_title("C. ClinVar Supervision Inflation")
+    for b in list(b1) + list(b2):
+        h = b.get_height()
+        ax.text(b.get_x() + b.get_width() / 2, h + 0.002, f"{h:.4f}", ha="center", va="bottom", fontsize=8.0, fontweight="bold")
+    ax.annotate(f"+{sup['auroc_supervision_gap']:.4f} AUROC\ncircularity gap", xy=(1 - 0.17, auroc_vals[1]),
+                xytext=(0.72, 0.996), ha="center", fontsize=8.1, fontweight="bold", color=C_CORAL)
+    ax.legend(loc="upper left", fontsize=8.2)
+
     out = FIG_DIR / "fig3_heteroscedasticity_and_fees.png"
-    fig.savefig(out)
+    fig.savefig(out, dpi=300)
+    shutil.copy2(out, ART_DIR / "vus_collision_fig3_heteroscedasticity_and_fees.png")
     plt.close(fig)
-    return out
 
 
-def make_fig4(p2: dict, p3: dict) -> Path:
-    fig, axes = plt.subplots(1, 2, figsize=(12.4, 4.3))
+def plot_fig4_detox_and_f1_audit() -> None:
+    p3 = json.loads((RES_V3 / "pillar3_v3.json").read_text())
+    blk = p3["pillar3_dms_block_cv"]
+    logo = p3["pillar3_dms_logo_gene_cv"]
+    f1 = p3["f1_detox_clinvar_cautionary_audit"]
 
-    # Panel A: ClinVar Supervision Inflation + Detox Hard Missense Calibration/Discrimination
+    fig, axes = plt.subplots(1, 2, figsize=(12.6, 4.1), constrained_layout=True)
+
+    # Panel A: Pillar 3 Detox MaveDB DMS (Block CV vs Leave-One-Gene-Out CV)
     ax = axes[0]
-    sup = p2["supervision_inflation"]
-    r3b = p3["pillar3b_hard_missense_acmg10"]["calibration"]
-    cats = ["P2 ClinVar\n(2,525 Genes)", "P3B Detox Hard Missense\n(0% NaN, 19 Enzymes)"]
-    x = np.arange(len(cats))
-    w = 0.25
-    v_s1 = [p2["tracks"]["zero_nan_unsup_acmg10_tau0.10"]["calibration"]["Stage1"]["auroc"], r3b["Stage1"]["auroc"]]
-    v_un = [sup["auroc_unsup"], r3b["Full100"]["auroc"]]
-    v_mm = [p2["tracks"]["zero_nan_unsup_acmg10_tau0.10"]["calibration"]["MM_VOI"]["auroc"], r3b["MM_VOI"]["auroc"]]
-    b1 = ax.bar(x - w, v_s1, width=w, label="Stage-1 Sequence Only", color="#b0bec5", edgecolor="#222222", lw=0.7)
-    b2 = ax.bar(x, v_mm, width=w, label="MM-VOI Selective Routing", color="#1b9e77", edgecolor="#222222", lw=0.7)
-    b3 = ax.bar(x + w, v_un, width=w, label="Full Multi-Scale (100% Cost)", color="#1b5e9c", edgecolor="#222222", lw=0.7)
-    for bars in (b1, b2, b3):
-        for bar in bars:
-            h = bar.get_height()
-            ax.text(bar.get_x() + bar.get_width() / 2, h + 0.01, f"{h:.3f}", ha="center", va="bottom", fontsize=8.2, fontweight="bold")
-    ax.axhline(sup["auroc_sup_meta"], color="#d95f02", linestyle="--", lw=1.2,
-               label=f"ClinVar Supervised Meta ({sup['auroc_sup_meta']:.3f}; +{sup['auroc_supervision_gap']:.3f} gap)")
+    pols = ["Stage-1", "Full 100%", "BU_AllM", "Only AF2", "BU_Sgl", "BinVOI_Sgl", "MM-VOI"]
+    blk_v = [
+        blk["policy_nb"]["Stage1"], blk["policy_nb"]["Full100"], blk["policy_nb"]["BU_AllM"],
+        blk["policy_nb"]["Only_AF2_CTX_100"], blk["policy_nb"]["BU_BestSingle"],
+        blk["single_modality_voi_ablation"]["nb_binary_voi_single"], blk["policy_nb"]["MM_VOI"],
+    ]
+    logo_v = [
+        logo["policy_nb"]["Stage1"], logo["policy_nb"]["Full100"], logo["policy_nb"]["BU_AllM"],
+        logo["policy_nb"]["Only_AF2_CTX_100"], logo["policy_nb"]["BU_BestSingle"],
+        logo["single_modality_voi_ablation"]["nb_binary_voi_single"], logo["policy_nb"]["MM_VOI"],
+    ]
+    x = np.arange(len(pols))
+    w = 0.36
+    ax.bar(x - w / 2, blk_v, w, label="96-Block Spatial CV (exact 20%/gene)", color=C_TEAL)
+    ax.bar(x + w / 2, logo_v, w, label="Leave-One-Gene-Out (3-gene CV)", color=C_NAVY)
     ax.set_xticks(x)
-    ax.set_xticklabels(cats)
-    ax.set_ylabel("Out-of-Fold AUROC (Strictly Nested)")
-    ax.set_ylim(0.55, 1.15)
-    ax.set_title("A. Unsupervised Multi-Scale Lift & Supervision Gap")
-    ax.legend(frameon=False, loc="upper center", ncol=2, fontsize=7.3)
+    ax.set_xticklabels(pols, fontsize=8.2, rotation=15, ha="right")
+    ax.set_ylabel("Net Benefit (per 1,000 variants, $\\tau^*=0.20$)")
+    ax.set_title("A. Pillar 3: Detox MaveDB DMS (16,275 Variants, 3 Genes)")
+    ax.set_ylim(0, 108)
+    ax.legend(loc="upper left", fontsize=8.1)
+    for i in (5, 6):
+        ax.text(x[i] - w / 2, blk_v[i] + 1.5, f"{blk_v[i]:.1f}", ha="center", fontsize=7.8, fontweight="bold", color=C_TEAL)
+        ax.text(x[i] + w / 2, logo_v[i] + 1.5, f"{logo_v[i]:.1f}", ha="center", fontsize=7.8, fontweight="bold", color=C_NAVY)
 
-    # Panel B: Live 1,002 Complete Detox Missense VUS Posterior Risk & Classification Flip Rate (ACMG pi_0=0.10)
+    # Panel B: F1 Methodological Cautionary Audit (Why N=267 Detox ClinVar Cannot Support Supervised VUS Triage)
     ax = axes[1]
-    led = pd.read_csv(RES_V2 / "detox_missense_vus_acmg10_ledger.csv")
-    top_genes = led["gene_symbol"].value_counts().head(8).index.tolist()
-    sub = led[led["gene_symbol"].isin(top_genes)]
-    g_stats = sub.groupby("gene_symbol").agg(
-        n_vus=("variant_id", "count"),
-        n_flip10=("flip_tau_0.10", "sum"),
-        n_stay10=("flip_tau_0.10", lambda s: int((s == 0).sum())),
-    ).reindex(top_genes)
-    xg = np.arange(len(top_genes))
-    ax.bar(xg, g_stats["n_stay10"], label="Unchanged at τ*=0.10", color="#cfd8dc", edgecolor="#222222", lw=0.7, width=0.65)
-    ax.bar(xg, g_stats["n_flip10"], bottom=g_stats["n_stay10"], label="Classification Flipped by AlphaGenome/Holo",
-           color="#1b9e77", edgecolor="#222222", lw=0.7, width=0.65)
-    for i, (_, row) in enumerate(g_stats.iterrows()):
-        pct = 100.0 * row["n_flip10"] / max(row["n_vus"], 1)
-        ax.text(i, row["n_vus"] + 3, f"{pct:.0f}%", ha="center", va="bottom", fontsize=8.0, fontweight="bold", color="#1b5e9c")
-    ax.set_xticks(xg)
-    ax.set_xticklabels(top_genes, rotation=28, ha="right")
-    ax.set_ylabel("Complete Live Missense VUS Count")
-    ax.set_ylim(0, g_stats["n_vus"].max() * 1.18)
-    dual = p3["pillar3b_missense_vus_dual_threshold"]
-    ax.set_title(
-        f"B. Live 1,002 Detox Missense VUS (ACMG π₀=0.10, τ*=0.10)\n"
-        f"VOI Refuses Unsafe Skipping (0% Skip) → {dual['tau_0.10']['queried_flip_rate']*100:.1f}% Flipped"
-    )
-    ax.legend(frameon=False, loc="upper right", fontsize=8.0)
+    a_labels = [
+        "Gene-Identity\nOnly (Block CV)",
+        "Gene-Mean\nAVI Only",
+        "Within-Gene\nDemeaned AVI",
+        "Strict Gene CV\n(Stage1+AG)",
+        "Strict Gene CV\n(FULL)",
+    ]
+    a_vals = [
+        f1["gene_identity_only_block_cv_auroc"],
+        f1["gene_mean_avi_auroc"],
+        f1["within_gene_demeaned_avi_auroc"],
+        f1["strict_gene_grouped_cv_auroc"]["ALPHAGENOME"],
+        f1["strict_gene_grouped_cv_auroc"]["FULL"],
+    ]
+    cols = [C_CORAL, C_CORAL, C_AMBER, C_SLATE, C_SLATE]
+    bars = ax.bar(a_labels, a_vals, color=cols, width=0.52, edgecolor="white")
+    ax.axhline(0.50, color="#334155", linestyle="--", linewidth=1.0)
+    ax.text(4.45, 0.515, "Chance (0.50)", ha="right", va="bottom", fontsize=8.0, color="#334155")
+    ax.set_ylabel("Out-of-Fold / Univariate AUROC")
+    ax.set_title("B. Cautionary Audit: N=267 Detox ClinVar Confounding (F1)")
+    ax.set_ylim(0, 1.08)
+    ax.set_xticks(range(len(a_labels)))
+    ax.set_xticklabels(a_labels, fontsize=8.0)
+    for b, v in zip(bars, a_vals):
+        ax.text(b.get_x() + b.get_width() / 2, v + 0.02, f"{v:.3f}", ha="center", va="bottom", fontweight="bold", fontsize=8.4)
+    ax.annotate("GBA1 = 181/204 (88.7%) Positives;\n11/18 genes have 0 Positives ->\nBlock CV leaks gene identity!",
+                xy=(0, 0.931), xytext=(2.8, 0.87), ha="center", fontsize=8.0, fontweight="bold",
+                color=C_CORAL, bbox={"boxstyle": "round,pad=0.35", "fc": "#FEF2F2", "ec": C_CORAL, "lw": 0.9})
 
-    fig.tight_layout()
     out = FIG_DIR / "fig4_detox_multiscale_and_vus_ledger.png"
-    fig.savefig(out)
+    fig.savefig(out, dpi=300)
+    shutil.copy2(out, ART_DIR / "vus_collision_fig4_detox_multiscale_and_vus_ledger.png")
     plt.close(fig)
-    return out
 
 
 def main() -> None:
-    b1 = json.loads((RES_V1 / "block1_stage_a_pilots.json").read_text())
-    p1 = json.loads((RES_V2 / "pillar1_nested.json").read_text())
-    p2 = json.loads((RES_V2 / "pillar2_nested.json").read_text())
-    p3 = json.loads((RES_V2 / "pillar3_nested.json").read_text())
-
-    for p in [make_fig1(b1), make_fig2(p1, p2, p3), make_fig3(p1, p2, p3), make_fig4(p2, p3)]:
-        dst = ARTIFACT_DIR / f"vus_collision_{p.name}"
-        shutil.copy2(p, dst)
-        print(f"Wrote {p} -> {dst}")
+    plot_fig1_stage_a()
+    plot_fig2_master_5task()
+    plot_fig3_mechanism_fees_circularity()
+    plot_fig4_detox_and_f1_audit()
+    print("Generated all 4 v0.3.0 300-DPI figures successfully!")
 
 
 if __name__ == "__main__":

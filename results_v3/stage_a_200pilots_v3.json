@@ -1,0 +1,118 @@
+{
+  "n_sub": 64519,
+  "subsample_rule": "Deterministic gene-balanced cap <=900 variants per UniProt gene across all 81 human genes (seed 202601)",
+  "n_genes": 81,
+  "n_pilots": 200,
+  "oracle_top1": "ProSST-2048",
+  "oracle_top3": [
+    "ProSST-2048",
+    "ESM3",
+    "ESCOTT"
+  ],
+  "oracle_gains": {
+    "GEMME": 0.0003737072426504586,
+    "EVE_ensemble": 0.0007268728224605347,
+    "ESCOTT": 0.0014664936446300162,
+    "MSA_Transformer_ensemble": 0.00044256526555567827,
+    "ESM2_650M": 0.0013457265701723614,
+    "ESM2_3B": 0.0008966725318827392,
+    "ESM2_15B": 0.0011342891838873304,
+    "ESMC-600M": 0.0004836251910001888,
+    "SaProt_650M_AF2": 0.0013043534260225704,
+    "ProSST-2048": 0.004786957771628693,
+    "ESM-IF1": -0.0017855358990354646,
+    "ESM3": 0.0026157956272024555,
+    "NULL_NOISE_1": 0.0,
+    "NULL_NOISE_2": 0.0,
+    "NULL_NOISE_3": 0.0,
+    "NULL_NOISE_4": 0.0
+  },
+  "pilot_comparison": {
+    "bc_offset": {
+      "top1_concordance": 1.0,
+      "top3_concordance": 1.0,
+      "mean_kendall_tau": 0.7042424242424243,
+      "mean_gain_rmse": 0.001557842464567992,
+      "sd_gain_rmse": 0.00022884966402664288
+    },
+    "ipw": {
+      "top1_concordance": 1.0,
+      "top3_concordance": 1.0,
+      "mean_kendall_tau": 0.7171212121212122,
+      "mean_gain_rmse": 0.0015524119640526685,
+      "sd_gain_rmse": 0.00025595580132895164
+    },
+    "no_offset": {
+      "top1_concordance": 1.0,
+      "top3_concordance": 1.0,
+      "mean_kendall_tau": 0.7013636363636363,
+      "mean_gain_rmse": 0.0020743052506391117,
+      "sd_gain_rmse": 0.00028352743237246893
+    }
+  },
+  "rmse_wilcoxon_bc_vs_no_offset": 1.436146412761353e-34,
+  "rmse_wilcoxon_bc_vs_ipw": 0.7207101433857697,
+  "split_pilot_null_fp": 3,
+  "split_pilot_null_fwer": 0.015,
+  "split_pilot_null_ci95": [
+    0.003104107621553509,
+    0.0432082819177126
+  ],
+  "cv4_pilot_null_fp": 0,
+  "cv4_pilot_null_fwer": 0.0,
+  "cv4_pilot_null_ci95": [
+    0.0,
+    0.01827534035513624
+  ],
+  "twin_audit": {
+    "oneshot_cmi_mean_unique_modalities": 1.7,
+    "oneshot_cmi_twin_waste_rate": 0.4333333333333333,
+    "seq_beta_kl_mean_unique_modalities": 2.3,
+    "seq_beta_kl_twin_waste_rate": 0.2333333333333333,
+    "oneshot_examples": [
+      [
+        "ProSST-2048",
+        "ESM3",
+        "SaProt_650M_AF2"
+      ],
+      [
+        "ProSST-2048",
+        "ESM3",
+        "ESM2_650M"
+      ],
+      [
+        "ProSST-2048",
+        "ESM3",
+        "ESM2_650M"
+      ],
+      [
+        "ProSST-2048",
+        "ESM3",
+        "ESM2_15B"
+      ]
+    ],
+    "seq_examples": [
+      [
+        "ProSST-2048",
+        "SaProt_650M_AF2",
+        "ESM2_15B"
+      ],
+      [
+        "ProSST-2048",
+        "ESM3",
+        "ESM2_15B"
+      ],
+      [
+        "ProSST-2048",
+        "SaProt_650M_AF2",
+        "EVE_ensemble"
+      ],
+      [
+        "ProSST-2048",
+        "EVE_ensemble",
+        "ESM2_650M"
+      ]
+    ]
+  },
+  "elapsed_sec": 108.5
+}

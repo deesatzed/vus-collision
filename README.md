@@ -1,27 +1,19 @@
-# VUS-Collision: Collision-Zone Variant Triage (`v0.2.0-draft`, Unsealed)
+# VUS-Collision: Collision-Zone Variant Triage (`v0.3.0-draft`, Unsealed)
 
-Standalone research repository for **Collision-Zone Variant Triage: Budgeted Two-Phase Channel Discovery and Multi-Modality Value-of-Information Acquisition Across Human Deep Mutational Scans, ClinVar, and Detoxification Enzymes**.
+Standalone research repository for **Collision-Zone Variant Triage: Budgeted Two-Phase Channel Discovery and Value-of-Information Acquisition Across Human Deep Mutational Scans, ClinVar, and Detoxification Enzymes**.
 
-> **Status:** Unsealed Review Draft (`v0.2.0-draft`) prepared for external peer review prior to preprint sealing. All results are retrospective and *in silico*; not cleared for clinical patient care.
+> **Status:** Unsealed Review Draft (`v0.3.0-draft`) revised to address all editorial review findings (`F1–F10`) prior to preprint sealing. All results are retrospective and *in silico*; not cleared for clinical patient care.
 
 ## Author
 - **Wayne A. Satz, MD** (`satzwa@temple.edu`, ORCID: `0000-0003-3090-3852`)
 - Department of Emergency Medicine, Lewis Katz School of Medicine at Temple University, Philadelphia, PA 19140, USA
 
-## Repository Structure
-- `PLAN.md` — Pre-registered experimental protocol and evaluation plan.
-- `src/vus_collision/`
-  - `biochem.py` — Pure-sequence physicochemical feature extraction (BLOSUM62, Grantham, Kyte–Doolittle, volume, charge, 11-aa sequence windows).
-  - `ingest.py` — Deterministic ingestion for Pillars 1, 2, 3A, and 3B (410,913 total variant rows).
-  - `core_sfa.py` — Exact mode-aligned Beta proper score, Boltzmann KL gate, Neyman water-filling, Breslow–Cain offset boosting, coherent 7-point Gauss–Hermite Multi-Modality VOI, regularized Platt calibration, importance-weighted calibration metrics, $B=10{,}000$ cluster ratio bootstrap, Holm adjustment, and conservative skipped-variant flip upper bounds.
-- `scripts/`
-  - `run_stage_a_pilots.py` — 40-replication Stage-A two-phase pilot benchmark & collinear twin audit (`results/block1_stage_a_pilots.json`).
-  - `run_vus_collision_v2_nested.py` — Hardened `v0.2.0` strictly nested gene/block-grouped CV benchmark suite (`results_v2/`).
-  - `verify_vus_collision_tables.py` — Deterministic `<1s` verifier enforcing 41 checkpoint-to-table invariants.
-  - `plot_vus_collision_figures.py` — Publication 300-DPI figure generator (`manuscript/figures/fig1`–`fig4`).
-- `tests/test_core_sfa.py` — Unit tests for proper scoring, coherence, dispersion, calibration, and bootstrap routines.
-- `manuscript/` — LaTeX source (`main.tex`), verified bibliography (`references.bib`), figures (`figures/`), and compiled unsealed review-draft PDF (`main.pdf`).
-- `SEED_MANIFEST.md` — Complete seed and environment lock manifest.
+## Key `v0.3.0-draft` Hardening Milestones
+- **F1:** Removed gene-imbalance-confounded `N=267` Detox ClinVar triage & `1,002`-VUS ledger from primary claims; added explicit cautionary gene-imbalance audit (`GBA1 = 181/204`, gene-identity-only AUROC `0.931`, strict gene-grouped CV collapse `0.433`) and Leave-One-Gene-Out 3-gene CV for Pillar 3 Detox MaveDB DMS (`16,275` variants, exact `20.0%` prevalence/gene).
+- **F2:** Led with `BU_BestSingle` and `Only_Best_100`; added explicit `0.0x` zero-fee comparisons, exact break-even fee multipliers (`m_BE = 0.02x–0.45x`), and per-gene query rates (`99.0%–100.0%`).
+- **F3:** Removed clinical reclassification/safety-refusal claims; defined $\tau^* = 0.10$ as functional-assay/curation referral; added ACMG Likely Pathogenic $\tau^* = 0.90$ evaluation (`MM-VOI = -1.95`, `Full100 = -39.67`).
+- **F4 & F5:** Added single-modality `BinVOI_BestSingle` decoupling (`61.39` and `65.04` on ClinVar ACMG10) and Pillar 1 stratum-wise MSA-depth Net Benefit (`+4.30`, $p = 0.0058$ vs. `BU_BestSingle` inside shallow-MSA proteins).
+- **F6 & F7:** Added Missed-Escalation Pathogenic-Fraction Ledger and scaled Stage-A to **200 independent pilots** (split-pilot FWER `3/200 = 1.5%`, 95% CP CI `[0.31%, 4.32%]`; 4-fold CV `0/200 = 0.0%`, `[0.00%, 1.83%]`; honest `BC-offset` vs. `IPW` RMSE tie, $p = 0.721$).
 
 ## Quick Verification
 ```bash
@@ -36,6 +28,3 @@ cd /Volumes/WS4TB/vus_collision
 cd /Volumes/WS4TB/vus_collision/manuscript
 tectonic -X compile main.tex --keep-logs
 ```
-
-## License & Provenance
-Completely disjoint from companion Selective Feature Acquisition clinical preprints (zero overlapping cohorts). All upstream genomics datasets (ProteinGym v1.3, ClinVar, MaveDB, AlphaFold DB, gnomAD v4, AlphaGenome Atlas) are public and de-identified.
