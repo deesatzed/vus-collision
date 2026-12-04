@@ -364,37 +364,48 @@ def holm_adjust(pvals: list[float]) -> list[float]:
     return [float(x) for x in adj]
 
 
-def calibration_metrics(y: np.ndarray, p: np.ndarray) -> dict[str, float]:
-    """CITL, calibration slope, quantile-binned ICI, AUROC, and AUPRC."""
+def calibration_metrics(
+    y: np.ndarray,
+    p: np.ndarray,
+    sample_weight: np.ndarray | None = None,
+) -> dict[str, float]:
+    """CITL, calibration slope, quantile-binned ICI, AUROC, and AUPRC (supports importance weights)."""
     y_a = np.asarray(y, dtype=int)
     p_c = clip_prob(p)
     l_p = logit(p_c)
-    # Logistic recalibration slope and intercept
-    lr = LogisticRegression(C=1e6, solver="lbfgs", max_iter=500)
-    lr.fit(l_p.reshape(-1, 1), y_a)
+    w = np.ones(len(y_a), dtype=np.float64) if sample_weight is None else np.asarray(sample_weight, dtype=np.float64)
+    lr = LogisticRegression(C=1e4, solver="lbfgs", max_iter=500)
+    lr.fit(l_p.reshape(-1, 1), y_a, sample_weight=w)
     slope = float(lr.coef_[0, 0])
-    # CITL: intercept with slope fixed to 1 via Newton step
+    # Weighted CITL: intercept with slope fixed to 1 via damped Newton steps
     citl = 0.0
-    for _ in range(15):
-        pr = expit(l_p + citl)
-        grad = float(np.sum(y_a - pr))
-        hess = float(np.sum(pr * (1.0 - pr))) + 1e-9
-        citl += grad / hess
-    # Smooth 20-quantile ICI
+    for _ in range(25):
+        pr = expit(np.clip(l_p + citl, -20.0, 20.0))
+        grad = float(np.sum(w * (y_a - pr)))
+        hess = float(np.sum(w * pr * (1.0 - pr))) + 1e-6
+        step = np.clip(grad / hess, -2.0, 2.0)
+        citl += float(step)
+        if abs(step) < 1e-7:
+            break
+    # Weighted 20-quantile ICI
     q_bins = np.quantile(p_c, np.linspace(0.0, 1.0, 21))
     b_idx = np.clip(np.digitize(p_c, q_bins[1:-1]), 0, 19)
     ici = 0.0
-    n = len(y_a)
+    w_tot = float(np.sum(w))
     for b in range(20):
         m = b_idx == b
         if np.any(m):
-            ici += (np.sum(m) / n) * abs(float(np.mean(y_a[m])) - float(np.mean(p_c[m])))
+            wb = float(np.sum(w[m]))
+            if wb > 0:
+                y_bar = float(np.sum(w[m] * y_a[m]) / wb)
+                p_bar = float(np.sum(w[m] * p_c[m]) / wb)
+                ici += (wb / w_tot) * abs(y_bar - p_bar)
     return {
         "citl": float(citl),
         "slope": slope,
         "ici": float(ici),
-        "auroc": float(roc_auc_score(y_a, p_c)) if len(np.unique(y_a)) > 1 else np.nan,
-        "auprc": float(average_precision_score(y_a, p_c)) if len(np.unique(y_a)) > 1 else np.nan,
+        "auroc": float(roc_auc_score(y_a, p_c, sample_weight=w)) if len(np.unique(y_a)) > 1 else np.nan,
+        "auprc": float(average_precision_score(y_a, p_c, sample_weight=w)) if len(np.unique(y_a)) > 1 else np.nan,
     }
 
 
