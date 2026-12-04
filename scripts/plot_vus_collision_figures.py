@@ -133,8 +133,8 @@ def make_fig2(b2: dict, b3: dict, b4: dict) -> Path:
     ax.axvline(0.0, color="#333333", linestyle="-", linewidth=0.9)
     ax.set_xlabel("Paired Δ Net Benefit per 1,000 Variants (95% Cluster CI)")
     ax.set_title("B. MM-VOI vs. Threshold-Proximity (BU)")
-    ax.legend(frameon=False, loc="upper right", fontsize=8.2)
-    ax.set_xlim(-22, 175)
+    ax.legend(frameon=False, loc="center", bbox_to_anchor=(0.56, 0.72), fontsize=8.2)
+    ax.set_xlim(-22, 178)
 
     fig.subplots_adjust(wspace=0.14)
     fig.tight_layout()
