@@ -1,0 +1,41 @@
+{
+  "pillar1": {
+    "path": "/Volumes/WS4TB/vus_collision/data/processed/pillar1_proteingym_human_dms.parquet",
+    "rows": 329664,
+    "assays": 96,
+    "uniprot_genes": 81,
+    "y_lof_rate": 0.4088890506697729,
+    "y_severe15_rate": 0.15335917782954767
+  },
+  "pillar2": {
+    "path": "/Volumes/WS4TB/vus_collision/data/processed/pillar2_proteingym_clinical.parquet",
+    "rows": 62727,
+    "genes": 2525,
+    "y_pathogenic_rate": 0.5101471455672996
+  },
+  "pillar3": {
+    "pillar3a": {
+      "path": "/Volumes/WS4TB/vus_collision/data/processed/pillar3a_detox_dms_struct.parquet",
+      "rows": 16275,
+      "genes": {
+        "GBA1": 9886,
+        "TPMT": 3689,
+        "VKORC1": 2700
+      },
+      "y_dms_lof20_rate": 0.20006144393241168
+    },
+    "pillar3b": {
+      "path": "/Volumes/WS4TB/vus_collision/data/processed/pillar3b_detox_clinvar_vus.parquet",
+      "rows": 2247,
+      "genes": 19,
+      "label_counts": {
+        "VUS": 1134,
+        "Pathogenic": 440,
+        "Benign": 396,
+        "Other": 277
+      },
+      "has_ag_frac": 0.9310191366266133,
+      "has_struct_frac": 0.621272808188696
+    }
+  }
+}

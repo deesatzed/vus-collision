@@ -15,3 +15,4 @@ data/processed/*.parquet
 *.fls
 *.fdb_latexmk
 .DS_Store
+*.egg-info/
