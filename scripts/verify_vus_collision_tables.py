@@ -63,15 +63,20 @@ def main() -> None:
     assert low_msa["mm_vs_bu_best_single"]["diff"] > 3.0 and low_msa["mm_vs_bu_best_single"]["p_dh"] < 0.01
     checks += 1
 
-    # 7. Supervision circularity gap + Pillar 3 LOGO + F1 cautionary audit
+    # 7. Supervision circularity gap + Pillar 3 LOGO + F1 cautionary audit + R1/R6 checks
     assert p2["supervision_inflation"]["auroc_supervision_gap"] > 0.03
     assert p3["pillar3_dms_logo_gene_cv"]["policy_nb"]["MM_VOI"] > p3["pillar3_dms_logo_gene_cv"]["policy_nb"]["Full100"]
     f1 = p3["f1_detox_clinvar_cautionary_audit"]
     assert f1["gene_identity_only_block_cv_auroc"] > 0.90
     assert f1["strict_gene_grouped_cv_auroc"]["ALPHAGENOME"] < 0.55
-    checks += 4
+    r1 = json.loads((RES_V3 / "r1_r2_r4_recheck_v4.json").read_text())
+    assert abs(r1["r1_stratum_audit"]["low_msa"]["mm_vs_only_struct3d"]["diff"] - 1.80) < 0.05
+    assert r1["r1_stratum_audit"]["low_msa"]["mm_vs_bu_strat"]["p_dh"] > 0.05
+    assert not (ROOT / "results/detox_1134_vus_collision_ledger.csv").exists()
+    assert not (ROOT / "results_v2/detox_missense_vus_acmg10_ledger.csv").exists()
+    checks += 8
 
-    print(f"VERIFIED_OK: {checks}/{checks} hardened v0.3.0 (F1-F10) invariants passed!")
+    print(f"VERIFIED_OK: {checks}/{checks} hardened v0.4.0 (F1-F10 + R1-R6) invariants passed!")
 
 
 if __name__ == "__main__":
