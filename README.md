@@ -1,8 +1,8 @@
-# VUS-Collision: Collision-Zone Variant Triage (`v0.3.0-draft`, Unsealed)
+# VUS-Collision: Value-of-Information Variant Triage (`v0.4.0-draft`, Unsealed)
 
-Standalone research repository for **Collision-Zone Variant Triage: Budgeted Two-Phase Channel Discovery and Value-of-Information Acquisition Across Human Deep Mutational Scans, ClinVar, and Detoxification Enzymes**.
+Standalone research repository for **Value-of-Information Variant Triage: Budgeted Two-Phase Channel Discovery and Selective Acquisition Across Human Deep Mutational Scans, ClinVar, and Detoxification Enzymes** (code & checkpoint commit `1cffe3d`; initial protocol `PLAN.md` commit `3f9b7ba`).
 
-> **Status:** Unsealed Review Draft (`v0.3.0-draft`) revised to address all editorial review findings (`F1–F10`) prior to preprint sealing. All results are retrospective and *in silico*; not cleared for clinical patient care.
+> **Status:** Unsealed Review Draft (`v0.4.0-draft`) addressing all editorial findings (`F1–F10` and recheck items `R1–R6`) prior to preprint sealing. Exploratory detoxification ClinVar VUS ledgers have been permanently withdrawn (`WITHDRAWN_VUS_LEDGER_NOTE.md`). All results are retrospective and *in silico*; not cleared for clinical patient care.
 
 ## Author
 - **Wayne A. Satz, MD** (`satzwa@temple.edu`, ORCID: `0000-0003-3090-3852`)
