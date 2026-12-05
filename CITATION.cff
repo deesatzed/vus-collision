@@ -1,8 +1,10 @@
 cff-version: 1.2.0
 message: "If you use this software or benchmark, please cite it as below."
 title: "Value-of-Information Variant Triage: Budgeted Two-Phase Channel Discovery and Selective Acquisition Across Human Deep Mutational Scans, ClinVar, and Clinically Relevant Enzymes"
-version: "0.5.0-draft"
+version: "1.0.0"
 date-released: "2026-12-04"
+url: "https://github.com/deesatzed/vus-collision"
+repository-code: "https://github.com/deesatzed/vus-collision"
 authors:
   - family-names: "Satz"
     given-names: "Wayne A."
@@ -16,5 +18,5 @@ keywords:
   - "two-phase sampling"
   - "protein language models"
   - "deep mutational scanning"
-  - "pharmacogenomics"
+  - "ACMG Bayesian calibration"
 license: "MIT"

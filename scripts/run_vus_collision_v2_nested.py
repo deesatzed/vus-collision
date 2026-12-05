@@ -635,7 +635,8 @@ def main() -> None:
         "triage_tier": rec_tier,
         "action_flip_if_queried": ((p1_mv >= 0.10) != (pfu_mv >= 0.10)).astype(int),
     })
-    ledger_v2.to_csv(RES_DIR / "detox_missense_vus_acmg10_ledger.csv", index=False)
+    # Withdrawn per WITHDRAWN_VUS_LEDGER_NOTE.md: CSV export permanently disabled
+    _ = ledger_v2
 
     vus_s2 = {
         "n_missense_vus_complete": len(ledger_v2),

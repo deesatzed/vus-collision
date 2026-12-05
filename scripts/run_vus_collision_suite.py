@@ -989,8 +989,8 @@ def run_block4_pillar3_detox_atlas() -> dict:
         "triage_tier": rec_tier,
         "action_flip_if_queried": ((p1_vus >= 0.20) != (p_full_vus >= 0.20)).astype(int),
     })
-    ledger_path = RES_DIR / "detox_1134_vus_collision_ledger.csv"
-    ledger.to_csv(ledger_path, index=False)
+    # Withdrawn per WITHDRAWN_VUS_LEDGER_NOTE.md: CSV export permanently disabled
+    ledger_path = "WITHDRAWN_PER_GENE_IMBALANCE_AUDIT"
 
     vus_summary = {
         "n_live_vus": len(ledger),

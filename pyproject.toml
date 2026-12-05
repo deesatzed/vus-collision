@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "vus-collision"
-version = "0.1.0"
-description = "Collision-Zone Variant Triage: Budgeted Two-Phase Channel Discovery and Multi-Modality Value-of-Information Acquisition Across Human DMS, ClinVar, and Detoxification Enzymes"
+version = "1.0.0"
+description = "Value-of-Information Variant Triage: Budgeted Two-Phase Channel Discovery and Selective Acquisition Across Human Deep Mutational Scans, ClinVar, and Clinically Relevant Enzymes"
 readme = "README.md"
 requires-python = ">=3.11"
 license = {text = "MIT"}

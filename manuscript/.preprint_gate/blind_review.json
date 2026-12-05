@@ -1,0 +1,34 @@
+{
+  "auditor": "preprint-blind-auditor",
+  "target_server": "biorxiv",
+  "verdict": "PASS",
+  "summary": "Cold, read-only blind screening audit of /Volumes/WS4TB/vus_collision/manuscript (v1.0.0, target profile biorxiv / Preprints.org) passed with zero blockers. Sole human authorship (Wayne A. Satz, MD), Section 2.5 AI workflow disclosure and human verification attestation, Google Antigravity for Science acknowledgment, 45 CFR 46.102(e) non-human-subjects ethics oversight, all 53 bibliography entries, permanent withdrawal of exploratory VUS ledgers (with CSV exports disabled), retrospective in-silico claim grounding, and exact numerical reconciliation across 408,666 analyzed variants are all verified.",
+  "blockers": [],
+  "warnings": [
+    {
+      "id": "W1",
+      "category": "METHODS_CLARITY",
+      "location": "manuscript/main.tex:L118",
+      "detail": "Section 2.2 refers to sequential candidate scoring conditioned on S_{t-1} 'with exact Boltzmann KL redundancy discounting', whereas scripts/run_vus_collision_suite.py:L367-400 discounts collinear twins via sequential conditional refitting under the mode-aligned Beta proper score (whose weight kernel is the Boltzmann Bernoulli KL gate around tau*). Clarifying that redundancy discounting arises from conditional refitting under the Beta-KL score is optional for future revisions."
+    },
+    {
+      "id": "W2",
+      "category": "DATABASE_ATTRIBUTION",
+      "location": "manuscript/main.tex:L190-193",
+      "detail": "All 7 external biological databases, core VEPs, and software packages are directly cited across the 53 verified references; several secondary component VEPs accessed exclusively as precomputed columns inside ProteinGym v1.3 (e.g., SIFT, Provean, PolyPhen2, CADD, ClinPred, ProteinMPNN) and two Stage-1 amino-acid scales in src/vus_collision/biochem.py:L16,L52 rely on umbrella ProteinGym/standard-scale attribution rather than standalone BibTeX entries."
+    }
+  ],
+  "checked_files": [
+    "figures/fig1_stage_a_pilots_and_twins.png",
+    "figures/fig2_master_6task_net_benefit.png",
+    "figures/fig3_heteroscedasticity_and_fees.png",
+    "figures/fig4_detox_multiscale_and_vus_ledger.png",
+    "main.pdf",
+    "main.tex",
+    "references.bib"
+  ],
+  "manuscript_file": null,
+  "manuscript_sha256": "dace7feb1f7ce4ddea886c73569975af56716716e4487e6f6aca75cba0a9be5e",
+  "file_count": 7,
+  "recorded_at": "2026-12-05T01:20:17.069959+00:00"
+}

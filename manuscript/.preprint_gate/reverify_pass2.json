@@ -1,0 +1,130 @@
+{
+  "overall_passed": true,
+  "sealed_for_submission": true,
+  "mode": "reverify",
+  "target_server": "biorxiv",
+  "manuscript_dir": "/Volumes/WS4TB/vus_collision/manuscript",
+  "manuscript_file": null,
+  "gate_state_dir": "/Volumes/WS4TB/vus_collision/manuscript/.preprint_gate",
+  "manuscript_sha256": "dace7feb1f7ce4ddea886c73569975af56716716e4487e6f6aca75cba0a9be5e",
+  "file_count": 7,
+  "tracked_files": {
+    "main.pdf": "102d7b6a7e16ddb2a66cfb50b2544ec9f67edb77a4c9834587a218a1f75ff052",
+    "main.tex": "d998c779718faf7cefd21e294c7fe96ab05346e4f637ae83f1fb750eebf846a1",
+    "references.bib": "7b88a5e59cb2648471d8c9c683eb8dfcb7c08e62ab17946e14d9ef03f01127b1",
+    "figures/fig1_stage_a_pilots_and_twins.png": "dcc937d8b685c373f7d763d9403628d74c9e08cfc7117cc7e0da27136b27b9d7",
+    "figures/fig2_master_6task_net_benefit.png": "3206931a5b3735667b42394bba95e50cb480344dcb81f233975c328ec0d3587b",
+    "figures/fig3_heteroscedasticity_and_fees.png": "1c251e6e9915012668bc3e94a8f0829b6976506020a1b64bd3276fb9f787a382",
+    "figures/fig4_detox_multiscale_and_vus_ledger.png": "bf6cc8698220633a43d09aceff5b04be63db29403272a99b2a1f817bacde4f24"
+  },
+  "evaluated_at": "2026-12-05T01:20:25.895734+00:00",
+  "gates": {
+    "G1_AI_ATTRIBUTION": {
+      "gate": "G1_AI_ATTRIBUTION",
+      "passed": true,
+      "failures": [],
+      "warnings": []
+    },
+    "G2_SKILL_LICENSES": {
+      "gate": "G2_SKILL_LICENSES",
+      "passed": true,
+      "detected_resources": [
+        {
+          "id": "alphafold-db",
+          "name": "AlphaFold Protein Structure Database",
+          "cited": true,
+          "terms_url": "https://alphafold.ebi.ac.uk/"
+        },
+        {
+          "id": "alphagenome",
+          "name": "AlphaGenome / AlphaGenome Atlas",
+          "cited": true,
+          "terms_url": "https://deepmind.google.com/science/alphagenome/"
+        },
+        {
+          "id": "clinvar",
+          "name": "NCBI ClinVar",
+          "cited": true,
+          "terms_url": "https://www.ncbi.nlm.nih.gov/clinvar/"
+        },
+        {
+          "id": "gnomad",
+          "name": "gnomAD (Genome Aggregation Database)",
+          "cited": true,
+          "terms_url": "https://gnomad.broadinstitute.org/policies"
+        },
+        {
+          "id": "uniprot",
+          "name": "UniProt Knowledgebase (UniProtKB)",
+          "cited": true,
+          "terms_url": "https://www.uniprot.org/help/license"
+        }
+      ],
+      "failures": [],
+      "warnings": []
+    },
+    "G3_CITATIONS": {
+      "gate": "G3_CITATIONS",
+      "passed": true,
+      "citation_summary": {
+        "mode": "online",
+        "bib_entry_count": 53,
+        "cited_key_count": 53,
+        "verified_count": 48
+      },
+      "failures": [],
+      "warnings": [
+        {
+          "code": "NON_ARTICLE_NO_DOI",
+          "key": "su2024saprot",
+          "detail": "Entry 'su2024saprot' (@inproceedings) has no DOI/PMID/arXiv ID; verify URL/report manually."
+        },
+        {
+          "code": "NON_ARTICLE_NO_DOI",
+          "key": "holm1979simple",
+          "detail": "Entry 'holm1979simple' (@misc) has no DOI/PMID/arXiv ID; verify URL/report manually."
+        },
+        {
+          "code": "NON_ARTICLE_NO_DOI",
+          "key": "ke2017lightgbm",
+          "detail": "Entry 'ke2017lightgbm' (@inproceedings) has no DOI/PMID/arXiv ID; verify URL/report manually."
+        },
+        {
+          "code": "NON_ARTICLE_NO_DOI",
+          "key": "satz2026collision",
+          "detail": "Entry 'satz2026collision' (@misc) has no DOI/PMID/arXiv ID; verify URL/report manually."
+        },
+        {
+          "code": "NON_ARTICLE_NO_DOI",
+          "key": "satz2026decision",
+          "detail": "Entry 'satz2026decision' (@misc) has no DOI/PMID/arXiv ID; verify URL/report manually."
+        }
+      ]
+    },
+    "G4_SERVER_SCREENING": {
+      "gate": "G4_SERVER_SCREENING",
+      "server": "biorxiv",
+      "passed": true,
+      "failures": [],
+      "warnings": []
+    },
+    "G5_CLAIM_GROUNDING": {
+      "gate": "G5_CLAIM_GROUNDING",
+      "purely_computational": false,
+      "passed": true,
+      "failures": [],
+      "warnings": []
+    },
+    "G6_REVERIFICATION_SEAL": {
+      "gate": "G6_REVERIFICATION_SEAL",
+      "mode": "reverify",
+      "passed": true,
+      "sealed": true,
+      "status": "SEALED_FOR_SUBMISSION",
+      "seal_id": "427e5a8c4572e5b9bea1484b",
+      "seal_path": "/Volumes/WS4TB/vus_collision/manuscript/.preprint_gate/release_seal.json",
+      "failures": [],
+      "warnings": []
+    }
+  }
+}
