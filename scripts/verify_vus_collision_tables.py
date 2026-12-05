@@ -58,25 +58,31 @@ def main() -> None:
     assert t90["policy_nb"]["MM_VOI"] < 0.0 and t90["policy_nb"]["Full100"] < -30.0
     checks += 1
 
-    # 6. Pillar 1 Shallow-MSA stratum-wise NB win vs BU_BestSingle (F5)
-    low_msa = p1["tasks"]["y_severe15_cpu_s1"]["regime_audit_msa_depth"]["low_msa_neff_l"]
-    assert low_msa["mm_vs_bu_best_single"]["diff"] > 3.0 and low_msa["mm_vs_bu_best_single"]["p_dh"] < 0.01
-    checks += 1
+    # 6. Pillar 1 exact stratum additivity check (MM-VOI and Global BU_BestSingle)
+    p1_ex = json.loads((RES_V3 / "p1_exact_global_bu_strata_v5.json").read_text())
+    w_lo = p1_ex["low_msa"]["n"] / 329_664
+    w_hi = p1_ex["high_msa"]["n"] / 329_664
+    imp_bu = w_lo * p1_ex["low_msa"]["nb_global_bu_best_single"] + w_hi * p1_ex["high_msa"]["nb_global_bu_best_single"]
+    imp_mm = w_lo * p1_ex["low_msa"]["nb_mm"] + w_hi * p1_ex["high_msa"]["nb_mm"]
+    assert abs(imp_bu - p1["tasks"]["y_severe15_cpu_s1"]["policy_nb"]["BU_BestSingle"]) < 0.02
+    assert abs(imp_mm - p1["tasks"]["y_severe15_cpu_s1"]["policy_nb"]["MM_VOI"]) < 0.02
+    checks += 2
 
-    # 7. Supervision circularity gap + Pillar 3 LOGO + F1 cautionary audit + R1/R6 checks
+    # 7. Supervision circularity gap + Pillar 3 LOGO per-gene reconciliation + cautionary audit + withdrawn CSVs
     assert p2["supervision_inflation"]["auroc_supervision_gap"] > 0.03
     assert p3["pillar3_dms_logo_gene_cv"]["policy_nb"]["MM_VOI"] > p3["pillar3_dms_logo_gene_cv"]["policy_nb"]["Full100"]
+    pg = json.loads((RES_V3 / "p3_logo_per_gene_v5.json").read_text())
+    assert sum(pg[g]["n"] for g in pg) == 16_275
+    imp_logo_mm = sum(pg[g]["n"] * pg[g]["MM_VOI"] for g in pg) / 16_275
+    assert abs(imp_logo_mm - p3["pillar3_dms_logo_gene_cv"]["policy_nb"]["MM_VOI"]) < 0.05
     f1 = p3["f1_detox_clinvar_cautionary_audit"]
     assert f1["gene_identity_only_block_cv_auroc"] > 0.90
     assert f1["strict_gene_grouped_cv_auroc"]["ALPHAGENOME"] < 0.55
-    r1 = json.loads((RES_V3 / "r1_r2_r4_recheck_v4.json").read_text())
-    assert abs(r1["r1_stratum_audit"]["low_msa"]["mm_vs_only_struct3d"]["diff"] - 1.80) < 0.05
-    assert r1["r1_stratum_audit"]["low_msa"]["mm_vs_bu_strat"]["p_dh"] > 0.05
     assert not (ROOT / "results/detox_1134_vus_collision_ledger.csv").exists()
     assert not (ROOT / "results_v2/detox_missense_vus_acmg10_ledger.csv").exists()
     checks += 8
 
-    print(f"VERIFIED_OK: {checks}/{checks} hardened v0.4.0 (F1-F10 + R1-R6) invariants passed!")
+    print(f"VERIFIED_OK: {checks}/{checks} hardened v0.5.0 invariants passed!")
 
 
 if __name__ == "__main__":

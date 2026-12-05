@@ -349,6 +349,8 @@ def evaluate_nested_multimodality(
         "_mod_oof": mod_oof,
         "_mm_choice": mm_choice,
         "_all_actions": all_actions,
+        "_bu_best_single_p": bu_best_single_p,
+        "_bu_best_single_c": bu_best_single_c,
     }
 
 

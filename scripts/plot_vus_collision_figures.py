@@ -123,9 +123,9 @@ def plot_fig2_master_5task() -> None:
     short_names = [
         "P1: DMS\n(CPU S1)",
         "P1: DMS\n(Zero-MSA)",
-        "P2: ClinVar\n0%NaN ACMG",
+        "P2: ClinVar\n0%-NaN ACMG",
         "P2: ClinVar\nUnsup ACMG",
-        "P3: Detox DMS\n(Seq->Holo)",
+        "P3: Enzyme DMS\n(Seq->Holo)",
     ]
 
     fig, axes = plt.subplots(1, 2, figsize=(13.2, 4.4), constrained_layout=True)
@@ -193,7 +193,7 @@ def plot_fig2_master_5task() -> None:
 
 
 def plot_fig3_mechanism_fees_circularity() -> None:
-    p1 = json.loads((RES_V3 / "pillar1_v3.json").read_text())["tasks"]["y_severe15_cpu_s1"]
+    p1_ex = json.loads((RES_V3 / "p1_exact_global_bu_strata_v5.json").read_text())
     r1_chk = json.loads((RES_V3 / "r1_r2_r4_recheck_v4.json").read_text())["r1_stratum_audit"]
     p2_all = json.loads((RES_V3 / "pillar2_v3.json").read_text())
     p2_zn = p2_all["tracks"]["zero_nan_unsup_acmg10_tau0.10"]
@@ -201,27 +201,28 @@ def plot_fig3_mechanism_fees_circularity() -> None:
 
     fig, axes = plt.subplots(1, 3, figsize=(13.2, 4.05), constrained_layout=True)
 
-    # Panel A: R1 Honest Stratum-Wise Net Benefit on Pillar 1 (incl. Only_STRUCT3D & Stratum-Tuned BU)
+    # Panel A: Exact Additive Pillar 1 Post-Hoc MSA Strata (Global BU = 75.94 / 74.35 -> 75.14!)
     ax = axes[0]
-    low = p1["regime_audit_msa_depth"]["low_msa_neff_l"]
-    hi = p1["regime_audit_msa_depth"]["high_msa_neff_l"]
+    lo = p1_ex["low_msa"]
+    hi = p1_ex["high_msa"]
     strata = ["Shallow MSA\n($N_{eff}/L \\leq 8.81$, 32 genes)", "Deep MSA\n($N_{eff}/L > 8.81$, 49 genes)"]
     x = np.arange(2)
     w = 0.16
-    ax.bar(x - 1.5 * w, [low["nb_bu_best_single"], hi["nb_bu_best_single"]], w, label="Global BU(MSA)", color="#94A3B8")
-    ax.bar(x - 0.5 * w, [low["nb_only_modalities"]["STRUCT3D"], hi["nb_only_modalities"]["MSA"]], w, label="Stratum Best 100%", color=C_AMBER)
-    ax.bar(x + 0.5 * w, [r1_chk["low_msa"]["nb_bu_strat"], r1_chk["high_msa"]["nb_bu_strat"]], w, label="Stratum-Tuned BU", color=C_NAVY)
-    ax.bar(x + 1.5 * w, [low["nb_mm_voi"], hi["nb_mm_voi"]], w, label="MM-VOI", color=C_TEAL)
+    ax.bar(x - 1.5 * w, [lo["nb_only_struct3d"], hi["nb_only_msa"]], w, label="Stratum Best 100%", color=C_AMBER)
+    ax.bar(x - 0.5 * w, [r1_chk["low_msa"]["nb_bu_strat"], r1_chk["high_msa"]["nb_bu_strat"]], w, label="Stratum-Tuned BU", color="#94A3B8")
+    ax.bar(x + 0.5 * w, [lo["nb_global_bu_best_single"], hi["nb_global_bu_best_single"]], w, label="Global BU_BestSingle", color=C_NAVY)
+    ax.bar(x + 1.5 * w, [lo["nb_mm"], hi["nb_mm"]], w, label="MM-VOI", color=C_TEAL)
     ax.set_xticks(x)
     ax.set_xticklabels(strata, fontsize=8.3)
     ax.set_ylabel("Stratum Net Benefit (per 1,000)")
-    ax.set_title("A. Pillar 1 Post-Hoc MSA Strata (R1)")
+    ax.set_title("A. Pillar 1 Post-Hoc MSA Strata")
     ax.set_ylim(66, 82.0)
-    ax.annotate("+4.30 vs Global BU\n(-0.92 vs Strat. BU, ns)", xy=(0 + 1.5 * w, low["nb_mm_voi"] + 0.15), xytext=(0.05, 76.9),
-                ha="center", fontsize=7.6, fontweight="bold", color=C_TEAL,
-                arrowprops={"arrowstyle": "->", "color": C_TEAL, "lw": 0.9})
-    ax.annotate("+1.35 vs Strat. BU\n(p = 0.073, ns)", xy=(1 + 1.5 * w, hi["nb_mm_voi"] + 0.15), xytext=(1.08, 76.9),
-                ha="center", fontsize=7.6, color="#334155")
+    ax.annotate("-1.35 vs Global BU\n(p = 0.243, ns)", xy=(0 + 1.5 * w, lo["nb_mm"] + 0.15), xytext=(0.05, 77.2),
+                ha="center", fontsize=7.8, color="#334155",
+                arrowprops={"arrowstyle": "->", "color": "#475569", "lw": 0.9})
+    ax.annotate("+0.51 vs Global BU\n(p = 0.555, ns)", xy=(1 + 1.5 * w, hi["nb_mm"] + 0.15), xytext=(1.05, 77.2),
+                ha="center", fontsize=7.8, color="#334155",
+                arrowprops={"arrowstyle": "->", "color": "#475569", "lw": 0.9})
     ax.legend(loc="upper center", fontsize=7.4, ncol=2)
 
     # Panel B: F2 Fee Sweep with 0x & Break-Even Multiplier m_BE (P2 0%-NaN ACMG10)
@@ -296,7 +297,7 @@ def plot_fig4_detox_and_f1_audit() -> None:
     ax.set_xticks(x)
     ax.set_xticklabels(pols, fontsize=8.2, rotation=15, ha="right")
     ax.set_ylabel("Net Benefit (per 1,000 variants, $\\tau^*=0.20$)")
-    ax.set_title("A. Pillar 3: Detox MaveDB DMS (16,275 Variants, 3 Genes)")
+    ax.set_title("A. Pillar 3: Clinically Relevant Enzyme DMS (16,275 Variants)")
     ax.set_ylim(0, 108)
     ax.legend(loc="upper left", fontsize=8.1)
     for i in (5, 6):
@@ -324,7 +325,7 @@ def plot_fig4_detox_and_f1_audit() -> None:
     ax.axhline(0.50, color="#334155", linestyle="--", linewidth=1.0)
     ax.text(4.45, 0.515, "Chance (0.50)", ha="right", va="bottom", fontsize=8.0, color="#334155")
     ax.set_ylabel("Out-of-Fold / Univariate AUROC")
-    ax.set_title("B. Cautionary Audit: N=267 Detox ClinVar Confounding (F1)")
+    ax.set_title("B. Cautionary Audit: N=267 Enzyme ClinVar Confounding")
     ax.set_ylim(0, 1.08)
     ax.set_xticks(range(len(a_labels)))
     ax.set_xticklabels(a_labels, fontsize=8.0)

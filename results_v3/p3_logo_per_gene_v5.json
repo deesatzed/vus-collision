@@ -1,0 +1,38 @@
+{
+  "GBA1": {
+    "n": 9886,
+    "S1": 51.64,
+    "Only_AF2": 74.72,
+    "BU_Sgl": 77.34,
+    "MM_VOI": 69.01,
+    "Full100": 61.01,
+    "d_MM_vs_BU_Sgl": -8.33,
+    "d_MM_vs_Only_AF2": -5.71,
+    "d_MM_vs_Full100": 8.01,
+    "d_MM_vs_S1": 17.37
+  },
+  "TPMT": {
+    "n": 3689,
+    "S1": 53.13,
+    "Only_AF2": 68.17,
+    "BU_Sgl": 68.67,
+    "MM_VOI": 74.3,
+    "Full100": 62.96,
+    "d_MM_vs_BU_Sgl": 5.63,
+    "d_MM_vs_Only_AF2": 6.13,
+    "d_MM_vs_Full100": 11.34,
+    "d_MM_vs_S1": 21.17
+  },
+  "VKORC1": {
+    "n": 2700,
+    "S1": 46.67,
+    "Only_AF2": 42.09,
+    "BU_Sgl": 54.81,
+    "MM_VOI": 45.18,
+    "Full100": 23.33,
+    "d_MM_vs_BU_Sgl": -9.63,
+    "d_MM_vs_Only_AF2": 3.09,
+    "d_MM_vs_Full100": 21.85,
+    "d_MM_vs_S1": -1.49
+  }
+}
