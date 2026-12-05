@@ -323,7 +323,7 @@ def plot_fig4_detox_and_f1_audit() -> None:
     cols = [C_CORAL, C_CORAL, C_AMBER, C_SLATE, C_SLATE]
     bars = ax.bar(a_labels, a_vals, color=cols, width=0.52, edgecolor="white")
     ax.axhline(0.50, color="#334155", linestyle="--", linewidth=1.0)
-    ax.text(4.45, 0.515, "Chance (0.50)", ha="right", va="bottom", fontsize=8.0, color="#334155")
+    ax.text(3.0, 0.525, "Chance (0.50)", ha="center", va="bottom", fontsize=8.0, color="#334155")
     ax.set_ylabel("Out-of-Fold / Univariate AUROC")
     ax.set_title("B. Cautionary Audit: N=267 Enzyme ClinVar Confounding")
     ax.set_ylim(0, 1.08)
