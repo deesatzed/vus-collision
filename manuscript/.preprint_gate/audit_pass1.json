@@ -6,18 +6,18 @@
   "manuscript_dir": "/Volumes/WS4TB/vus_collision/manuscript",
   "manuscript_file": null,
   "gate_state_dir": "/Volumes/WS4TB/vus_collision/manuscript/.preprint_gate",
-  "manuscript_sha256": "dace7feb1f7ce4ddea886c73569975af56716716e4487e6f6aca75cba0a9be5e",
+  "manuscript_sha256": "cdaecead542ffa1262e8aa7c1dc4b2ef3b24b3546ce65d8a88636b3972956786",
   "file_count": 7,
   "tracked_files": {
-    "main.pdf": "102d7b6a7e16ddb2a66cfb50b2544ec9f67edb77a4c9834587a218a1f75ff052",
-    "main.tex": "d998c779718faf7cefd21e294c7fe96ab05346e4f637ae83f1fb750eebf846a1",
+    "main.pdf": "47134f890e9b6846c0cba5bedb7444313c21e46f0da4b43ac3b256200fc86650",
+    "main.tex": "46ab8d40455896c1163ec7f056ca4dac822cc270bd93a72f767814b3c10cf947",
     "references.bib": "7b88a5e59cb2648471d8c9c683eb8dfcb7c08e62ab17946e14d9ef03f01127b1",
-    "figures/fig1_stage_a_pilots_and_twins.png": "dcc937d8b685c373f7d763d9403628d74c9e08cfc7117cc7e0da27136b27b9d7",
+    "figures/fig1_stage_a_pilots_and_twins.png": "fe5056f87b1513bc66736a1fc72453bebb6bab522b204396bbe17ce4b0cdad0d",
     "figures/fig2_master_6task_net_benefit.png": "3206931a5b3735667b42394bba95e50cb480344dcb81f233975c328ec0d3587b",
-    "figures/fig3_heteroscedasticity_and_fees.png": "1c251e6e9915012668bc3e94a8f0829b6976506020a1b64bd3276fb9f787a382",
+    "figures/fig3_heteroscedasticity_and_fees.png": "90f1600ae2260b4c7f3f58712e12ddb2a701da71be0c791914a4dcb2dd150740",
     "figures/fig4_detox_multiscale_and_vus_ledger.png": "bf6cc8698220633a43d09aceff5b04be63db29403272a99b2a1f817bacde4f24"
   },
-  "evaluated_at": "2026-12-05T01:15:06.942066+00:00",
+  "evaluated_at": "2026-12-07T23:15:46.261225+00:00",
   "gates": {
     "G1_AI_ATTRIBUTION": {
       "gate": "G1_AI_ATTRIBUTION",

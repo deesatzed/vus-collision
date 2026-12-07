@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use this software or benchmark, please cite it as below."
 title: "Value-of-Information Variant Triage: Budgeted Two-Phase Channel Discovery and Selective Acquisition Across Human Deep Mutational Scans, ClinVar, and Clinically Relevant Enzymes"
-version: "1.0.0"
-date-released: "2026-12-04"
+version: "1.1.0"
+date-released: "2026-12-07"
 url: "https://github.com/deesatzed/vus-collision"
 repository-code: "https://github.com/deesatzed/vus-collision"
 authors:

@@ -1,4 +1,4 @@
-"""Deterministic <1s checkpoint-to-table verifier for VUS-Collision v0.3.0 (F1-F10 hardened)."""
+"""Deterministic <1s checkpoint-to-table verifier for VUS-Collision v1.1.0."""
 
 from __future__ import annotations
 
@@ -82,7 +82,22 @@ def main() -> None:
     assert not (ROOT / "results_v2/detox_missense_vus_acmg10_ledger.csv").exists()
     checks += 8
 
-    print(f"VERIFIED_OK: {checks}/{checks} hardened v0.5.0 invariants passed!")
+    # 8. v1.1.0 nested BU_BestSingle(m) fee sweep & 30-pilot leak-free twin audit invariants
+    v110 = json.loads((RES_V3 / "v110_fee_bu_and_twin_audit.json").read_text())
+    tw = v110["twin_audit_30pilots_leakfree"]
+    assert tw["n_pilots"] == 30
+    assert tw["seq_beta_kl_twin_waste_rate"] < tw["oneshot_cmi_twin_waste_rate"]
+    assert tw["oneshot_cmi_twins_and_slots"] == [47, 90]
+    assert tw["seq_beta_kl_twins_and_slots"] == [14, 51]
+    checks += 4
+    for r in rows:
+        sw = v110["fee_sweeps_with_bu"][r["task"]]
+        row_1x = next(x for x in sw["fee_sweep"] if abs(x["mult"] - 1.0) < 1e-9)
+        assert abs(row_1x["nb_mm_voi"] - r["MM_VOI"]) < 0.02
+        assert abs(row_1x["nb_bu_best_single"] - r["BU_Sgl"]) < 0.02
+        checks += 2
+
+    print(f"VERIFIED_OK: {checks}/{checks} hardened v1.1.0 invariants passed!")
 
 
 if __name__ == "__main__":

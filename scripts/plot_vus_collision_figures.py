@@ -1,4 +1,4 @@
-"""Generate four publication-quality 300-DPI figures for VUS-Collision v0.3.0."""
+"""Generate four publication-quality 300-DPI figures for VUS-Collision v1.1.0."""
 
 from __future__ import annotations
 
@@ -61,23 +61,25 @@ def plot_fig1_stage_a() -> None:
     ax.annotate("-24.9% vs Naive\n(p=1.4e-34; ties IPW)", xy=(0, vals[0] + sds[0] + 0.05), xytext=(0.75, 2.52),
                 fontsize=8.0, color=C_TEAL, fontweight="bold", ha="center")
 
-    # Panel B: Collinear Twin Waste
+    # Panel B: Leak-free 30-pilot Collinear Twin Waste (v1.1.0)
     ax = axes[1]
-    tw_labels = ["One-Shot\nGlobal-CMI", "Sequential\nBeta-KL"]
+    v110 = json.loads((RES_V3 / "v110_fee_bu_and_twin_audit.json").read_text())
+    tw = v110["twin_audit_30pilots_leakfree"]
+    tw_labels = ["One-Shot\nGlobal-CMI\n(47/90 slots)", "Sequential\nBeta-KL\n(14/51 slots)"]
     tw_vals = [
-        d["twin_audit"]["oneshot_cmi_twin_waste_rate"] * 100,
-        d["twin_audit"]["seq_beta_kl_twin_waste_rate"] * 100,
+        tw["oneshot_cmi_twin_waste_rate"] * 100,
+        tw["seq_beta_kl_twin_waste_rate"] * 100,
     ]
-    uniq = [
-        d["twin_audit"]["oneshot_cmi_mean_unique_modalities"],
-        d["twin_audit"]["seq_beta_kl_mean_unique_modalities"],
+    sub_txt = [
+        f"{tw['oneshot_cmi_twin_waste_rate']*100:.1f}%\n(3.00 slots/pilot)",
+        f"{tw['seq_beta_kl_twin_waste_rate']*100:.1f}%\n({tw['seq_beta_kl_mean_selected_slots']:.2f} slots/pilot)",
     ]
     bars = ax.bar(tw_labels, tw_vals, color=[C_AMBER, C_TEAL], width=0.48, edgecolor="white")
     ax.set_ylabel("Same-Modality Twin Waste (%)")
-    ax.set_title("B. Collinear Twin Waste (B=3 of 12)")
-    ax.set_ylim(0, 56)
-    for b, v, u in zip(bars, tw_vals, uniq):
-        ax.text(b.get_x() + b.get_width() / 2, v + 1.5, f"{v:.1f}%\n({u:.2f} mod.)", ha="center", va="bottom", fontweight="bold", fontsize=8.5)
+    ax.set_title("B. Leak-Free Twin Waste (30 Pilots)")
+    ax.set_ylim(0, 66)
+    for b, v, st in zip(bars, tw_vals, sub_txt):
+        ax.text(b.get_x() + b.get_width() / 2, v + 1.5, st, ha="center", va="bottom", fontweight="bold", fontsize=8.3)
 
     # Panel C: 200-Pilot Null FWER with Exact Clopper-Pearson 95% CIs
     ax = axes[2]
@@ -196,7 +198,6 @@ def plot_fig3_mechanism_fees_circularity() -> None:
     p1_ex = json.loads((RES_V3 / "p1_exact_global_bu_strata_v5.json").read_text())
     r1_chk = json.loads((RES_V3 / "r1_r2_r4_recheck_v4.json").read_text())["r1_stratum_audit"]
     p2_all = json.loads((RES_V3 / "pillar2_v3.json").read_text())
-    p2_zn = p2_all["tracks"]["zero_nan_unsup_acmg10_tau0.10"]
     sup = p2_all["supervision_inflation"]
 
     fig, axes = plt.subplots(1, 3, figsize=(13.2, 4.05), constrained_layout=True)
@@ -225,23 +226,25 @@ def plot_fig3_mechanism_fees_circularity() -> None:
                 arrowprops={"arrowstyle": "->", "color": "#475569", "lw": 0.9})
     ax.legend(loc="upper center", fontsize=7.4, ncol=2)
 
-    # Panel B: F2 Fee Sweep with 0x & Break-Even Multiplier m_BE (P2 0%-NaN ACMG10)
+    # Panel B: F2 Fee Sweep with 0x, strictly nested BU_BestSingle(m) & Break-Even (P2 0%-NaN ACMG10)
     ax = axes[1]
-    fs = p2_zn["fee_sweep"]
+    v110 = json.loads((RES_V3 / "v110_fee_bu_and_twin_audit.json").read_text())
+    fs_v110 = v110["fee_sweeps_with_bu"]["P2_ClinVar_0NaN_ACMG10"]
+    fs = fs_v110["fee_sweep"]
     mults = [r["mult"] for r in fs]
-    ax.plot(mults, [r["nb_mm_voi"] for r in fs], "-o", color=C_TEAL, lw=2.0, markersize=4.5, label="MM-VOI")
-    ax.plot(mults, [r["nb_only_best_100"] for r in fs], "--s", color=C_NAVY, lw=1.6, markersize=4.0, label="Only MSA_GEN 100%")
-    ax.plot(mults, [r["nb_bu_allm"] for r in fs], ":^", color=C_AMBER, lw=1.6, markersize=4.0, label="BU_AllM")
-    ax.plot(mults, [r["nb_full100"] for r in fs], "-.d", color=C_CORAL, lw=1.5, markersize=4.0, label="Full 100%")
-    m_be = p2_zn["break_even"]["m_be_vs_full100"]
+    ax.plot(mults, [r["nb_mm_voi"] for r in fs], "-o", color=C_TEAL, lw=2.1, markersize=4.5, label="MM-VOI")
+    ax.plot(mults, [r["nb_bu_best_single"] for r in fs], "-^", color=C_PURPLE, lw=1.7, markersize=4.2, label="BU_BestSingle(m)")
+    ax.plot(mults, [r["nb_only_best_1x"] for r in fs], "--s", color=C_NAVY, lw=1.5, markersize=3.8, label="Only MSA_GEN 100%")
+    ax.plot(mults, [r["nb_full100"] for r in fs], "-.d", color=C_CORAL, lw=1.5, markersize=3.8, label="Full 100%")
+    m_be = fs_v110["m_be_vs_full100"]
     ax.axvline(m_be, color="#475569", linestyle=":", lw=1.1)
-    ax.annotate(f"$m_{{BE}}$={m_be:.2f}x\n(Full wins at 0x)", xy=(m_be, 71.0), xytext=(0.70, 23.0),
-                fontsize=7.9, color="#334155", fontweight="bold",
+    ax.annotate(f"$m_{{BE}}$={m_be:.2f}x vs Full\n(beats BU at $\\geq$0.75x)", xy=(m_be, 71.0), xytext=(1.78, 12.0),
+                fontsize=7.6, color="#334155", fontweight="bold",
                 arrowprops={"arrowstyle": "->", "color": "#475569", "lw": 0.9})
     ax.set_xlabel("Modeled Per-Variant Fee Multiplier")
     ax.set_ylabel("Net Benefit (per 1,000, ACMG $\\pi_0$=0.10)")
     ax.set_title("B. P2 0%-NaN Fee Sweep & Break-Even")
-    ax.legend(loc="lower left", fontsize=7.8)
+    ax.legend(loc="lower left", fontsize=7.4)
 
     # Panel C: Supervision Circularity Audit on ClinVar
     ax = axes[2]
@@ -346,7 +349,7 @@ def main() -> None:
     plot_fig2_master_5task()
     plot_fig3_mechanism_fees_circularity()
     plot_fig4_detox_and_f1_audit()
-    print("Generated all 4 v0.3.0 300-DPI figures successfully!")
+    print("Generated all 4 v1.1.0 300-DPI figures successfully!")
 
 
 if __name__ == "__main__":

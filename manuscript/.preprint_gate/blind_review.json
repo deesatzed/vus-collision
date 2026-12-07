@@ -2,33 +2,51 @@
   "auditor": "preprint-blind-auditor",
   "target_server": "biorxiv",
   "verdict": "PASS",
-  "summary": "Cold, read-only blind screening audit of /Volumes/WS4TB/vus_collision/manuscript (v1.0.0, target profile biorxiv / Preprints.org) passed with zero blockers. Sole human authorship (Wayne A. Satz, MD), Section 2.5 AI workflow disclosure and human verification attestation, Google Antigravity for Science acknowledgment, 45 CFR 46.102(e) non-human-subjects ethics oversight, all 53 bibliography entries, permanent withdrawal of exploratory VUS ledgers (with CSV exports disabled), retrospective in-silico claim grounding, and exact numerical reconciliation across 408,666 analyzed variants are all verified.",
+  "summary": "Independent read-only screening of the v1.1.0 manuscript (/Volumes/WS4TB/vus_collision/manuscript) finds zero screening blockers for bioRxiv (and Preprints.org v2). Claims are strictly hedged as retrospective and in silico (explicitly separating tau*=0.10 assay/curation referral from tau*=0.90 ACMG Likely Pathogenic classification and documenting the withdrawn confounded 18-enzyme VUS branch), AI authorship is excluded with transparent Methods/Acknowledgments disclosure for Google Antigravity for Science, ethics/data/COI statements are substantive, and all numerical tables, figures, and spot-checked 2024-2026 DOIs reconcile accurately. Five non-blocking polish warnings are noted for attribution, Table 4 PDF legibility, gnomAD provenance clarity, and BibTeX URL deduplication.",
   "blockers": [],
   "warnings": [
     {
       "id": "W1",
-      "category": "METHODS_CLARITY",
-      "location": "manuscript/main.tex:L118",
-      "detail": "Section 2.2 refers to sequential candidate scoring conditioned on S_{t-1} 'with exact Boltzmann KL redundancy discounting', whereas scripts/run_vus_collision_suite.py:L367-400 discounts collinear twins via sequential conditional refitting under the mode-aligned Beta proper score (whose weight kernel is the Boltzmann Bernoulli KL gate around tau*). Clarifying that redundancy discounting arises from conditional refitting under the Beta-KL score is optional for future revisions."
+      "category": "ATTRIBUTION",
+      "location": "main.tex:L164,L190,L193,L227,L271,L338",
+      "detail": "dbNSFP (referenced at L271 and L338 as an example of free precomputed lookup columns) and several prominently named predictors drawn from ProteinGym\u2014specifically SIFT/SIFT4G, PolyPhen-2 (forming the winning FAST_CONS modality in Pillar 2 Unsup), PoET, and ESCOTT (#3 Stage-A oracle channel)\u2014lack individual entries in references.bib beyond the aggregate ProteinGym citation. Consider adding primary citations for dbNSFP and these named tools, and citing scikit-learn, SciPy, and DuckDB at first mention in Section 2.5 (L164) in addition to Acknowledgments (L369)."
     },
     {
       "id": "W2",
-      "category": "DATABASE_ATTRIBUTION",
-      "location": "manuscript/main.tex:L190-193",
-      "detail": "All 7 external biological databases, core VEPs, and software packages are directly cited across the 53 verified references; several secondary component VEPs accessed exclusively as precomputed columns inside ProteinGym v1.3 (e.g., SIFT, Provean, PolyPhen2, CADD, ClinPred, ProteinMPNN) and two Stage-1 amino-acid scales in src/vus_collision/biochem.py:L16,L52 rely on umbrella ProteinGym/standard-scale attribution rather than standalone BibTeX entries."
+      "category": "COHERENCE",
+      "location": "main.tex:L363,L369",
+      "detail": "gnomAD v4 (chen2024gnomad) is listed in Data and Code Availability (L363) and Acknowledgments (L369) but is never mentioned in Sections 1-5 (Introduction, Methods, Data Cohorts, Results, or Discussion). Clarify how gnomAD v4 enters the v1.1.0 cohorts/features or remove it from Data Availability if it was only part of the withdrawn exploratory branch."
+    },
+    {
+      "id": "W3",
+      "category": "COMPLETENESS",
+      "location": "main.tex:L243-L257; main.pdf:p.9",
+      "detail": "In Table 4, the long unwrapped \\multicolumn{14}{@{}l@{}} footnote at L256 is placed inside \\resizebox{\\textwidth}{!}, causing LaTeX to scale the entire 14-column table down to very small print in main.pdf (page 9). Moving the table note outside \\resizebox into a normal-width \\scriptsize paragraph below the table will substantially improve readability."
+    },
+    {
+      "id": "W4",
+      "category": "COHERENCE",
+      "location": "main.tex:L326,L338",
+      "detail": "Two minor clarity details: (a) L338 reports '1.47--4.89 weighted missed true positives per 1,000 variants' without specifying 'across the five primary tasks', whereas Table 5 (L301) also lists 13.76 under 3-gene LOGO transfer (and 0.48 for y_lof); (b) L326 cites an internal filename ('3_ag_variant_scores.parquet') without stating its repository or audit provenance."
+    },
+    {
+      "id": "W5",
+      "category": "CITATIONS",
+      "location": "references.bib:L535-L549; main.pdf:p.18",
+      "detail": "BibTeX entries satz2026collision ([24]) and satz2026decision ([25]) duplicate the GitHub release URL in both howpublished and url fields (rendering the URL twice in main.pdf p.18), and cite Preprints.org manuscript IDs rather than resolved DOIs. Deduplicate the URL fields and update to DOIs once assigned."
     }
   ],
   "checked_files": [
+    "main.tex",
+    "references.bib",
+    "main.pdf",
     "figures/fig1_stage_a_pilots_and_twins.png",
     "figures/fig2_master_6task_net_benefit.png",
     "figures/fig3_heteroscedasticity_and_fees.png",
-    "figures/fig4_detox_multiscale_and_vus_ledger.png",
-    "main.pdf",
-    "main.tex",
-    "references.bib"
+    "figures/fig4_detox_multiscale_and_vus_ledger.png"
   ],
   "manuscript_file": null,
-  "manuscript_sha256": "dace7feb1f7ce4ddea886c73569975af56716716e4487e6f6aca75cba0a9be5e",
+  "manuscript_sha256": "cdaecead542ffa1262e8aa7c1dc4b2ef3b24b3546ce65d8a88636b3972956786",
   "file_count": 7,
-  "recorded_at": "2026-12-05T01:20:17.069959+00:00"
+  "recorded_at": "2026-12-07T23:19:58.350289+00:00"
 }
